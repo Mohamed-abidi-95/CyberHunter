@@ -1,0 +1,131 @@
+{% extends 'layout.twig' %}
+
+{% block content %}
+<div class="row mt-4">
+    <div class="col-12">
+        <h1><i class="fas fa-search"></i> {{ title }}</h1>
+        <p class="text-muted">Gérez vos analyses de logs et lancez l'enrichissement des données</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-list"></i> Fichiers analysés</h5>
+            </div>
+            <div class="card-body">
+                {% if files|length > 0 %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Fichier</th>
+                                    <th>Statut</th>
+                                    <th>Taille</th>
+                                    <th>Lignes</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for file in files %}
+                                    <tr>
+                                        <td>
+                                            <i class="fas fa-file-alt"></i>
+                                            {{ file.original_name }}
+                                        </td>
+                                        <td>
+                                            {% if file.status == 'parsed' %}
+                                                <span class="badge bg-success">Parsé</span>
+                                            {% elseif file.status == 'enriched' %}
+                                                <span class="badge bg-primary">Enrichi</span>
+                                            {% elseif file.status == 'parsing' %}
+                                                <span class="badge bg-warning">En cours</span>
+                                            {% elseif file.status == 'error' %}
+                                                <span class="badge bg-danger">Erreur</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">{{ file.status|title }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ (file.file_size / 1024 / 1024)|round(2) }} MB</td>
+                                        <td>
+                                            {% if file.total_lines > 0 %}
+                                                {{ file.parsed_lines }} / {{ file.total_lines }}
+                                                {% if file.error_lines > 0 %}
+                                                    <small class="text-danger">({{ file.error_lines }} erreurs)</small>
+                                                {% endif %}
+                                            {% else %}
+                                                -
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ file.created_at|date('d/m/Y H:i') }}</td>
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                <a href="/analysis/{{ file.id }}" class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-eye"></i> Voir
+                                                </a>
+                                                {% if file.status == 'parsed' %}
+                                                    <button class="btn btn-sm btn-outline-success" onclick="enrichFile({{ file.id }})">
+                                                        <i class="fas fa-globe"></i> Enrichir
+                                                    </button>
+                                                {% endif %}
+                                                {% if file.status == 'enriched' %}
+                                                    <a href="/visualization/dashboard/{{ file.id }}" class="btn btn-sm btn-outline-warning">
+                                                        <i class="fas fa-chart-bar"></i> Dashboard
+                                                    </a>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                        <h5>Aucune analyse disponible</h5>
+                        <p class="text-muted">Uploadez votre premier fichier de logs pour commencer l'analyse</p>
+                        <a href="/upload" class="btn btn-primary">
+                            <i class="fas fa-upload"></i> Uploader un fichier
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function enrichFile(fileId) {
+    if (confirm('Démarrer l\'enrichissement des données pour ce fichier ? Cela peut prendre plusieurs minutes.')) {
+        const btn = event.target.closest('button');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enrichissement...';
+
+        fetch(`/analysis/${fileId}/enrich`, {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+                location.reload();
+            } else {
+                alert('Erreur: ' + data.error);
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-globe"></i> Enrichir';
+            }
+        })
+        .catch(error => {
+            alert('Erreur réseau: ' + error.message);
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-globe"></i> Enrichir';
+        });
+    }
+}
+</script>
+{% endblock %}

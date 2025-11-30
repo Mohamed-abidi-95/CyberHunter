@@ -1,0 +1,69 @@
+# Fichier de logs de test - Format Suricata/IDS
+# Simulation d'attaques et événements de sécurité sur une période de 24h
+
+# Tentatives de brute force SSH
+11/30/2025-08:15:23.456789  [**] [1:2100498:8] GPL ATTACK_RESPONSE id check returned root [**] [Classification: Potentially Bad Traffic] [Priority: 2] 203.0.113.45:32456 -> 192.168.1.10:22
+11/30/2025-08:15:24.123456  [**] [1:2002911:6] ET SCAN Potential SSH Scan [**] [Classification: Attempted Information Leak] [Priority: 2] 203.0.113.45:32457 -> 192.168.1.10:22
+11/30/2025-08:15:25.789012  [**] [1:2002911:6] ET SCAN Potential SSH Scan [**] [Classification: Attempted Information Leak] [Priority: 2] 203.0.113.45:32458 -> 192.168.1.10:22
+
+# Scans de ports
+11/30/2025-08:30:12.345678  [**] [1:2100368:7] GPL SCAN nmap TCP [**] [Classification: Attempted Information Leak] [Priority: 2] 198.51.100.23:54321 -> 192.168.1.10:80
+11/30/2025-08:30:13.456789  [**] [1:2100368:7] GPL SCAN nmap TCP [**] [Classification: Attempted Information Leak] [Priority: 2] 198.51.100.23:54322 -> 192.168.1.10:443
+11/30/2025-08:30:14.567890  [**] [1:2100368:7] GPL SCAN nmap TCP [**] [Classification: Attempted Information Leak] [Priority: 2] 198.51.100.23:54323 -> 192.168.1.10:21
+11/30/2025-08:30:15.678901  [**] [1:2100368:7] GPL SCAN nmap TCP [**] [Classification: Attempted Information Leak] [Priority: 2] 198.51.100.23:54324 -> 192.168.1.10:3389
+
+# Attaques web
+11/30/2025-09:45:30.111222  [**] [1:2013504:3] ET POLICY PE EXE or DLL Windows file download HTTP [**] [Classification: Potentially Bad Traffic] [Priority: 2] 203.0.113.67:80 -> 192.168.1.50:49876
+11/30/2025-09:46:15.222333  [**] [1:2013028:8] ET POLICY HTTP POST to .php file off webroot [**] [Classification: Potentially Bad Traffic] [Priority: 2] 198.51.100.45:12345 -> 192.168.1.50:80
+11/30/2025-09:47:00.333444  [**] [1:2016149:4] ET WEB_SPECIFIC_APPS SQL Injection Attack [**] [Classification: Web Application Attack] [Priority: 1] 203.0.113.89:35678 -> 192.168.1.50:80
+11/30/2025-09:47:30.444555  [**] [1:2017519:4] ET WEB_SPECIFIC_APPS XSS Attack Detected [**] [Classification: Web Application Attack] [Priority: 1] 198.51.100.67:23456 -> 192.168.1.50:80
+
+# Tentatives d'accès à la base de données
+11/30/2025-10:16:30.555666  [**] [1:2002080:14] ET SCAN Suspicious inbound to mySQL port 3306 [**] [Classification: Potentially Bad Traffic] [Priority: 2] 198.51.100.89:12345 -> 192.168.1.20:3306
+11/30/2025-10:16:45.666777  [**] [1:2010580:3] ET TROJAN MySQL Brute Force Login Attempt [**] [Classification: Trojan Activity Detected] [Priority: 1] 203.0.113.100:45678 -> 192.168.1.20:3306
+11/30/2025-10:17:00.777888  [**] [1:2010580:3] ET TROJAN MySQL Brute Force Login Attempt [**] [Classification: Trojan Activity Detected] [Priority: 1] 203.0.113.100:45679 -> 192.168.1.20:3306
+
+# Activité malware/botnet
+11/30/2025-11:30:45.888999  [**] [1:2016149:4] ET MALWARE Possible Botnet Command and Control Traffic [**] [Classification: A Network Trojan was detected] [Priority: 1] 192.168.1.75:49123 -> 198.51.100.150:8080
+11/30/2025-11:31:15.999000  [**] [1:2008578:7] ET TROJAN Backdoor.Win32.Agent Communication [**] [Classification: A Network Trojan was detected] [Priority: 1] 192.168.1.75:49124 -> 203.0.113.200:443
+11/30/2025-11:32:00.000111  [**] [1:2012648:6] ET MALWARE Win32/Conficker.gen.a HTTP Request [**] [Classification: A Network Trojan was detected] [Priority: 1] 192.168.1.85:49200 -> 198.51.100.180:80
+
+# Attaques DNS
+11/30/2025-12:15:30.111222  [**] [1:2013504:3] ET POLICY DNS Large UDP Response [**] [Classification: Potentially Bad Traffic] [Priority: 2] 8.8.8.8:53 -> 192.168.1.30:45678
+11/30/2025-12:16:00.222333  [**] [1:2011802:4] ET DNS Query for .tk domain [**] [Classification: Potentially Bad Traffic] [Priority: 3] 192.168.1.40:56789 -> 8.8.8.8:53
+11/30/2025-12:16:30.333444  [**] [1:2015648:2] ET DNS Suspicious .bit domain query [**] [Classification: Potentially Bad Traffic] [Priority: 2] 192.168.1.40:56790 -> 1.1.1.1:53
+
+# Attaques par déni de service (DoS)
+11/30/2025-14:45:12.444555  [**] [1:2210001:1] SURICATA STREAM 3way handshake wrong seq wrong ack [**] [Classification: Generic Protocol Command Decode] [Priority: 3] 203.0.113.200:45678 -> 192.168.1.10:80
+11/30/2025-14:45:13.555666  [**] [1:2210020:1] SURICATA TCP invalid checksum [**] [Classification: Generic Protocol Command Decode] [Priority: 3] 203.0.113.201:45679 -> 192.168.1.10:80
+11/30/2025-14:45:14.666777  [**] [1:2210030:1] SURICATA TCP packet with broken ack [**] [Classification: Generic Protocol Command Decode] [Priority: 3] 203.0.113.202:45680 -> 192.168.1.10:80
+
+# Intrusions FTP
+11/30/2025-15:20:45.777888  [**] [1:2100392:8] GPL FTP anonymous login attempt [**] [Classification: Attempted User Privilege Gain] [Priority: 2] 198.51.100.120:34567 -> 192.168.1.60:21
+11/30/2025-15:21:15.888999  [**] [1:2100393:6] GPL FTP passwd attempt [**] [Classification: Attempted User Privilege Gain] [Priority: 2] 198.51.100.120:34568 -> 192.168.1.60:21
+11/30/2025-15:21:45.999000  [**] [1:2002631:8] ET POLICY FTP Command STOR attempt [**] [Classification: Potentially Bad Traffic] [Priority: 2] 192.168.1.60:21 -> 198.51.100.120:34569
+
+# Tentatives d'exploitation de vulnérabilités
+11/30/2025-16:30:30.000111  [**] [1:2019284:3] ET EXPLOIT Microsoft Windows SMB Trans2 Exploit [**] [Classification: Attempted Administrator Privilege Gain] [Priority: 1] 203.0.113.150:45123 -> 192.168.1.70:445
+11/30/2025-16:31:00.111222  [**] [1:2017806:4] ET EXPLOIT Adobe Flash Player Use After Free [**] [Classification: Attempted User Privilege Gain] [Priority: 1] 198.51.100.180:80 -> 192.168.1.80:49876
+11/30/2025-16:31:30.222333  [**] [1:2016890:5] ET EXPLOIT Apache Struts Remote Code Execution [**] [Classification: Web Application Attack] [Priority: 1] 203.0.113.175:12345 -> 192.168.1.50:8080
+
+# Activité suspecte sur HTTPS
+11/30/2025-17:15:45.333444  [**] [1:2013648:4] ET POLICY SSL/TLS Certificate Validation Issues [**] [Classification: Potentially Bad Traffic] [Priority: 2] 192.168.1.90:49300 -> 198.51.100.200:443
+11/30/2025-17:16:15.444555  [**] [1:2014256:3] ET POLICY Suspicious SSL Certificate Subject [**] [Classification: Potentially Bad Traffic] [Priority: 2] 203.0.113.220:443 -> 192.168.1.90:49301
+
+# Exfiltration de données
+11/30/2025-18:45:30.555666  [**] [1:2015789:2] ET POLICY Large File Upload Detected [**] [Classification: Potentially Bad Traffic] [Priority: 2] 192.168.1.100:49400 -> 203.0.113.250:80
+11/30/2025-18:46:00.666777  [**] [1:2016234:3] ET POLICY Suspicious File Transfer [**] [Classification: Potentially Bad Traffic] [Priority: 2] 192.168.1.100:49401 -> 198.51.100.220:443
+
+# Reconnaissance et énumération
+11/30/2025-19:30:15.777888  [**] [1:2100350:12] GPL SCAN Webmin scan [**] [Classification: Attempted Information Leak] [Priority: 2] 203.0.113.180:23456 -> 192.168.1.110:10000
+11/30/2025-19:30:45.888999  [**] [1:2100351:8] GPL SCAN SNMP public access [**] [Classification: Attempted Information Leak] [Priority: 2] 198.51.100.190:34567 -> 192.168.1.120:161
+
+# Activités en soirée (heures creuses)
+11/30/2025-22:15:30.999000  [**] [1:2002910:6] ET SCAN Potential SSH Scan OUTBOUND [**] [Classification: Attempted Information Leak] [Priority: 2] 192.168.1.130:22 -> 203.0.113.75:32456
+11/30/2025-22:45:15.000111  [**] [1:2013504:3] ET POLICY Suspicious Outbound Traffic [**] [Classification: Potentially Bad Traffic] [Priority: 2] 192.168.1.140:49500 -> 198.51.100.240:8080
+11/30/2025-23:30:45.111222  [**] [1:2018456:2] ET MALWARE Data Exfiltration Over DNS [**] [Classification: A Network Trojan was detected] [Priority: 1] 192.168.1.150:45678 -> 8.8.4.4:53
+
+# Activité nocturne suspecte
+11/30/2025-23:55:30.222333  [**] [1:2019876:1] ET TROJAN Advanced Persistent Threat Communication [**] [Classification: A Network Trojan was detected] [Priority: 1] 192.168.1.160:49600 -> 203.0.113.88:443

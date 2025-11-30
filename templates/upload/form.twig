@@ -1,0 +1,232 @@
+{% extends 'layout.twig' %}
+
+{% block content %}
+<div class="row mt-4">
+    <div class="col-12">
+        <h1><i class="fas fa-upload"></i> {{ title }}</h1>
+        <p class="text-muted">Uploadez vos fichiers de logs pour démarrer l'analyse automatique</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-file-upload"></i> Sélection du fichier</h5>
+            </div>
+            <div class="card-body">
+                <form id="uploadForm" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="logfile" class="form-label">Fichier de logs</label>
+                        <input type="file" class="form-control" id="logfile" name="logfile"
+                               accept=".log,.txt,.json,.csv" required>
+                        <div class="form-text">
+                            Formats acceptés: {{ allowedExtensions|join(', ') }}<br>
+                            Taille maximale: {{ maxFileSize }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description (optionnel)</label>
+                        <textarea class="form-control" id="description" name="description" rows="3"
+                                  placeholder="Description du fichier ou contexte d'analyse..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="uploadBtn">
+                        <i class="fas fa-upload"></i> Uploader et analyser
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="resetForm()" style="display:none;" id="resetBtn">
+                        <i class="fas fa-redo"></i> Nouveau fichier
+                    </button>
+                </form>
+
+                <!-- Progress Bar -->
+                <div class="mt-3" id="progressContainer" style="display:none;">
+                    <div class="progress">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated"
+                             role="progressbar" style="width: 0%">0%</div>
+                    </div>
+                    <small class="text-muted mt-2" id="progressText">Préparation...</small>
+                </div>
+
+                <!-- Results -->
+                <div class="mt-3" id="resultContainer" style="display:none;">
+                    <div class="alert" id="resultAlert"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-info-circle"></i> Formats supportés</h5>
+            </div>
+            <div class="card-body">
+                <h6>Logs de sécurité:</h6>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-shield-alt text-primary"></i> Suricata/Snort</li>
+                    <li><i class="fas fa-server text-success"></i> Apache/Nginx</li>
+                    <li><i class="fas fa-firewall text-warning"></i> pfSense/OPNsense</li>
+                    <li><i class="fas fa-windows text-info"></i> Windows Security</li>
+                </ul>
+
+                <h6 class="mt-3">Formats structurés:</h6>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-code text-secondary"></i> JSON</li>
+                    <li><i class="fas fa-table text-primary"></i> CSV</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5><i class="fas fa-cogs"></i> Traitement automatique</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <i class="fas fa-search fa-2x text-primary mb-2"></i>
+                        <p><small>Parsing intelligent</small></p>
+                    </div>
+                    <div class="col-6">
+                        <i class="fas fa-globe fa-2x text-success mb-2"></i>
+                        <p><small>GeoIP</small></p>
+                    </div>
+                    <div class="col-6">
+                        <i class="fas fa-shield-virus fa-2x text-warning mb-2"></i>
+                        <p><small>Réputation IP</small></p>
+                    </div>
+                    <div class="col-6">
+                        <i class="fas fa-crosshairs fa-2x text-danger mb-2"></i>
+                        <p><small>MITRE ATT&CK</small></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const uploadForm = document.getElementById('uploadForm');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const progressContainer = document.getElementById('progressContainer');
+    const progressBar = document.querySelector('.progress-bar');
+    const progressText = document.getElementById('progressText');
+    const resultContainer = document.getElementById('resultContainer');
+    const resultAlert = document.getElementById('resultAlert');
+
+    uploadForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const formData = new FormData(uploadForm);
+
+        // UI Updates
+        uploadBtn.disabled = true;
+        uploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Upload en cours...';
+        progressContainer.style.display = 'block';
+        resultContainer.style.display = 'none';
+
+        fetch('/upload', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showResult('success', data.message);
+                startProgressTracking(data.fileId);
+            } else {
+                showResult('danger', data.error || 'Erreur lors de l\'upload');
+                resetUploadState();
+            }
+        })
+        .catch(error => {
+            showResult('danger', 'Erreur réseau: ' + error.message);
+            resetUploadState();
+        });
+    });
+
+    function startProgressTracking(fileId) {
+        const interval = setInterval(() => {
+            fetch(`/upload/progress/${fileId}`)
+                .then(response => response.json())
+                .then(data => {
+                    const progress = Math.round(data.progress || 0);
+                    progressBar.style.width = progress + '%';
+                    progressBar.textContent = progress + '%';
+
+                    let statusText = 'Traitement en cours...';
+                    switch(data.status) {
+                        case 'parsing':
+                            statusText = `Parsing: ${data.parsed_lines}/${data.total_lines} lignes`;
+                            break;
+                        case 'parsed':
+                            statusText = 'Parsing terminé, enrichissement en cours...';
+                            break;
+                        case 'enriched':
+                            statusText = 'Traitement terminé!';
+                            clearInterval(interval);
+                            showFinalResult(fileId);
+                            break;
+                        case 'error':
+                            statusText = 'Erreur lors du traitement';
+                            clearInterval(interval);
+                            showResult('danger', 'Erreur lors du traitement du fichier');
+                            resetUploadState();
+                            break;
+                    }
+
+                    progressText.textContent = statusText;
+                })
+                .catch(error => {
+                    console.error('Erreur tracking:', error);
+                    clearInterval(interval);
+                });
+        }, 2000);
+    }
+
+    function showFinalResult(fileId) {
+        progressBar.classList.remove('progress-bar-animated');
+        progressBar.classList.add('bg-success');
+
+        const message = `
+            <strong>Fichier traité avec succès!</strong><br>
+            <a href="/analysis/${fileId}" class="btn btn-primary mt-2">
+                <i class="fas fa-search"></i> Voir l'analyse
+            </a>
+            <a href="/visualization/dashboard/${fileId}" class="btn btn-success mt-2 ms-2">
+                <i class="fas fa-chart-bar"></i> Dashboard
+            </a>
+        `;
+
+        showResult('success', message);
+        resetBtn.style.display = 'inline-block';
+    }
+
+    function showResult(type, message) {
+        resultAlert.className = `alert alert-${type}`;
+        resultAlert.innerHTML = message;
+        resultContainer.style.display = 'block';
+    }
+
+    function resetUploadState() {
+        uploadBtn.disabled = false;
+        uploadBtn.innerHTML = '<i class="fas fa-upload"></i> Uploader et analyser';
+        progressContainer.style.display = 'none';
+    }
+
+    window.resetForm = function() {
+        uploadForm.reset();
+        resultContainer.style.display = 'none';
+        progressContainer.style.display = 'none';
+        resetBtn.style.display = 'none';
+        resetUploadState();
+    };
+});
+</script>
+{% endblock %}

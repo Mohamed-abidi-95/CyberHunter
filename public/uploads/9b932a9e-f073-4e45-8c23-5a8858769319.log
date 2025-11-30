@@ -1,0 +1,12 @@
+# Exemple de logs Suricata/Snort
+11/30/2025-10:15:23.456789  [**] [1:2100498:8] GPL ATTACK_RESPONSE id check returned root [**] [Classification: Potentially Bad Traffic] [Priority: 2] 192.168.1.100:45678 -> 10.0.0.1:22
+11/30/2025-10:15:24.789012  [**] [1:2002911:6] ET SCAN Potential SSH Scan [**] [Classification: Attempted Information Leak] [Priority: 2] 203.0.113.45:32456 -> 10.0.0.1:22
+11/30/2025-10:15:25.123456  [**] [1:2100368:7] GPL SCAN nmap TCP [**] [Classification: Attempted Information Leak] [Priority: 2] 198.51.100.23:54321 -> 10.0.0.1:80
+11/30/2025-10:15:26.654321  [**] [1:2002910:6] ET SCAN Potential SSH Scan OUTBOUND [**] [Classification: Attempted Information Leak] [Priority: 2] 10.0.0.1:22 -> 203.0.113.45:32456
+11/30/2025-10:16:01.987654  [**] [1:2100364:8] GPL ATTACK_RESPONSE command completed [**] [Classification: Potentially Bad Traffic] [Priority: 2] 192.168.1.100:45678 -> 10.0.0.1:22
+11/30/2025-10:16:15.111222  [**] [1:2013504:3] ET POLICY PE EXE or DLL Windows file download HTTP [**] [Classification: Potentially Bad Traffic] [Priority: 2] 203.0.113.67:80 -> 192.168.1.50:49876
+11/30/2025-10:16:30.333444  [**] [1:2002080:14] ET SCAN Suspicious inbound to mySQL port 3306 [**] [Classification: Potentially Bad Traffic] [Priority: 2] 198.51.100.89:12345 -> 10.0.0.2:3306
+11/30/2025-10:16:45.555666  [**] [1:2100498:8] GPL ATTACK_RESPONSE id check returned root [**] [Classification: Potentially Bad Traffic] [Priority: 2] 203.0.113.123:54321 -> 10.0.0.3:22
+11/30/2025-10:17:00.777888  [**] [1:2013028:8] ET POLICY HTTP POST to .php file off webroot [**] [Classification: Potentially Bad Traffic] [Priority: 2] 198.51.100.45:12345 -> 192.168.1.10:80
+11/30/2025-10:17:15.999000  [**] [1:2210001:1] SURICATA STREAM 3way handshake wrong seq wrong ack [**] [Classification: Generic Protocol Command Decode] [Priority: 3] 203.0.113.200:45678 -> 10.0.0.1:443
+

@@ -1,0 +1,869 @@
+{% extends 'layout.twig' %}
+
+{% block head %}
+<!-- Leaflet.js pour les cartes géographiques -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+    .leaflet-popup-content {
+        font-size: 12px;
+    }
+    .country-stat-item {
+        cursor: pointer;
+        transition: background-color 0.2s;
+        border-radius: 4px;
+        margin-bottom: 2px;
+    }
+    .country-stat-item:hover {
+        background-color: #f8f9fa;
+    }
+    .country-flag {
+        width: 20px;
+        height: 15px;
+        margin-right: 8px;
+    }
+    .severity-indicator {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 5px;
+    }
+    .severity-critical { background-color: #dc3545; }
+    .severity-high { background-color: #fd7e14; }
+    .severity-medium { background-color: #ffc107; }
+    .severity-low { background-color: #6c757d; }
+    #geoMap {
+        height: 400px;
+        width: 100%;
+        border-radius: 8px;
+    }
+</style>
+{% endblock %}
+
+{% block sidebar %}
+<nav class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+    <div class="position-sticky pt-3">
+        <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-muted">
+            <span>Analyse détaillée</span>
+        </h6>
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link" href="#events">
+                    <i class="fas fa-list"></i> Événements
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#filters">
+                    <i class="fas fa-filter"></i> Filtres
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#analysis">
+                    <i class="fas fa-chart-bar"></i> Analyses
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#anomalies">
+                    <i class="fas fa-exclamation-triangle"></i> Anomalies
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#recommendations">
+                    <i class="fas fa-shield-alt"></i> Recommandations
+                </a>
+            </li>
+        </ul>
+    </div>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">{{ title }}</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="refreshAnalysis()">
+                <i class="fas fa-sync-alt"></i> Actualiser
+            </button>
+            <div class="btn-group" role="group">
+                <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                    <i class="fas fa-download"></i> Exporter
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="/analysis/detailed/{{ file.id }}/export/txt">
+                        <i class="fas fa-file-alt"></i> Rapport TXT
+                    </a></li>
+                    <li><a class="dropdown-item" href="/analysis/detailed/{{ file.id }}/export/csv">
+                        <i class="fas fa-table"></i> Données CSV
+                    </a></li>
+                    <li><a class="dropdown-item" href="/analysis/detailed/{{ file.id }}/export/json">
+                        <i class="fas fa-code"></i> Analyse JSON
+                    </a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Informations du fichier -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <h6>Fichier analysé</h6>
+                        <p class="mb-0">{{ file.original_name }}</p>
+                    </div>
+                    <div class="col-md-2">
+                        <h6>Événements</h6>
+                        <p class="mb-0"><strong>{{ file.parsed_lines }}</strong> parsés</p>
+                    </div>
+                    <div class="col-md-2">
+                        <h6>Statut</h6>
+                        <span class="badge bg-{{ file.status == 'enriched' ? 'primary' : 'success' }}">{{ file.status|title }}</span>
+                    </div>
+                    <div class="col-md-3">
+                        <h6>Période analysée</h6>
+                        <p class="mb-0">
+                            {% if filters.date_range %}
+                                Du {{ filters.date_range.min_date|date('d/m/Y H:i') }}<br>
+                                Au {{ filters.date_range.max_date|date('d/m/Y H:i') }}
+                            {% else %}
+                                Non disponible
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-2">
+                        <h6>Total affiché</h6>
+                        <p class="mb-0"><strong>{{ pagination.total }}</strong> événements</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filtres -->
+<section id="filters">
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5><i class="fas fa-filter"></i> Filtres d'analyse</h5>
+        </div>
+        <div class="card-body">
+            <form id="filterForm" method="GET">
+                <div class="row">
+                    <div class="col-md-2">
+                        <label class="form-label">Sévérité</label>
+                        <select name="severity" class="form-select">
+                            <option value="">Toutes</option>
+                            {% for severity in filters.severities %}
+                                <option value="{{ severity }}" {{ current_filters.severity == severity ? 'selected' : '' }}>
+                                    {{ severity|title }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Action</label>
+                        <select name="action" class="form-select">
+                            <option value="">Toutes</option>
+                            {% for action in filters.actions %}
+                                <option value="{{ action }}" {{ current_filters.action == action ? 'selected' : '' }}>
+                                    {{ action|title }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">IP Source</label>
+                        <input type="text" name="source_ip" class="form-control" value="{{ current_filters.source_ip }}" placeholder="192.168.1.1">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">IP Destination</label>
+                        <input type="text" name="destination_ip" class="form-control" value="{{ current_filters.destination_ip }}" placeholder="10.0.0.1">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Signature</label>
+                        <input type="text" name="signature" class="form-control" value="{{ current_filters.signature }}" placeholder="SQL injection">
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-search"></i> Filtrer
+                        </button>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-md-3">
+                        <label class="form-label">Date début</label>
+                        <input type="datetime-local" name="start_date" class="form-control" value="{{ current_filters.start_date }}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Date fin</label>
+                        <input type="datetime-local" name="end_date" class="form-control" value="{{ current_filters.end_date }}">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Par page</label>
+                        <select name="per_page" class="form-select">
+                            <option value="25" {{ pagination.per_page == 25 ? 'selected' : '' }}>25</option>
+                            <option value="50" {{ pagination.per_page == 50 ? 'selected' : '' }}>50</option>
+                            <option value="100" {{ pagination.per_page == 100 ? 'selected' : '' }}>100</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <a href="?" class="btn btn-outline-secondary w-100">
+                            <i class="fas fa-times"></i> Reset
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- Liste des événements -->
+<section id="events">
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5><i class="fas fa-list"></i> Événements de sécurité ({{ pagination.total }} trouvés)</h5>
+        </div>
+        <div class="card-body">
+            {% if events|length > 0 %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Source</th>
+                                <th>Destination</th>
+                                <th>Signature</th>
+                                <th>Sévérité</th>
+                                <th>Action</th>
+                                <th>Détails</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for event in events %}
+                                <tr data-event-id="{{ event.id }}" class="event-row cursor-pointer">
+                                    <td>{{ event.timestamp|date('d/m H:i:s') }}</td>
+                                    <td>
+                                        <span class="font-monospace">{{ event.src_ip }}</span>
+                                        {% if event.src_port %}<small>:{{ event.src_port }}</small>{% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="font-monospace">{{ event.dst_ip }}</span>
+                                        {% if event.dst_port %}<small>:{{ event.dst_port }}</small>{% endif %}
+                                    </td>
+                                    <td>
+                                        <span title="{{ event.signature }}">
+                                            {{ event.signature|length > 40 ? event.signature|slice(0, 40) ~ '...' : event.signature }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if event.severity %}
+                                            <span class="badge bg-{{ event.severity == 'critical' ? 'danger' : (event.severity == 'high' ? 'warning' : (event.severity == 'medium' ? 'info' : 'secondary')) }}">
+                                                {{ event.severity|title }}
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if event.action %}
+                                            <span class="badge bg-{{ event.action == 'blocked' ? 'success' : (event.action == 'allowed' ? 'danger' : 'secondary') }}">
+                                                {{ event.action|title }}
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary" onclick="showEventDetails({{ event.id }})">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                {% if pagination.total_pages > 1 %}
+                    <nav class="mt-3">
+                        <ul class="pagination">
+                            {% if pagination.current_page > 1 %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ pagination.current_page - 1 }}{% for key, value in current_filters %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Précédent</a>
+                                </li>
+                            {% endif %}
+
+                            {% for page in 1..pagination.total_pages %}
+                                {% if page <= 5 or page > pagination.total_pages - 5 or (page >= pagination.current_page - 2 and page <= pagination.current_page + 2) %}
+                                    <li class="page-item {{ page == pagination.current_page ? 'active' : '' }}">
+                                        <a class="page-link" href="?page={{ page }}{% for key, value in current_filters %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ page }}</a>
+                                    </li>
+                                {% elseif page == 6 or page == pagination.total_pages - 5 %}
+                                    <li class="page-item disabled"><span class="page-link">...</span></li>
+                                {% endif %}
+                            {% endfor %}
+
+                            {% if pagination.current_page < pagination.total_pages %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ pagination.current_page + 1 }}{% for key, value in current_filters %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Suivant</a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                {% endif %}
+            {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                    <h5>Aucun événement trouvé</h5>
+                    <p class="text-muted">Essayez de modifier vos filtres de recherche</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Analyses -->
+<section id="analysis">
+    {% if analysis %}
+        <div class="row mb-4">
+            <!-- Top Sources -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h6><i class="fas fa-bullseye"></i> Top Sources d'attaques</h6>
+                    </div>
+                    <div class="card-body">
+                        {% if analysis.sources.top_sources %}
+                            {% for source in analysis.sources.top_sources|slice(0, 10) %}
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="font-monospace">{{ source.src_ip }}</span>
+                                    <div>
+                                        <span class="badge bg-danger">{{ source.total_events }} événements</span>
+                                        <span class="badge bg-warning">{{ source.unique_targets }} cibles</span>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Carte géographique interactive -->
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h6><i class="fas fa-globe"></i> Répartition géographique des attaques</h6>
+                        <div class="btn-group btn-group-sm">
+                            <button type="button" class="btn btn-outline-primary active" onclick="toggleMapView('markers')" id="btn-markers">
+                                <i class="fas fa-map-marker-alt"></i> Marqueurs
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" onclick="toggleMapView('heatmap')" id="btn-heatmap">
+                                <i class="fas fa-fire"></i> Heatmap
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="row g-0">
+                            <div class="col-md-8">
+                                <div id="geoMap"></div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="p-3" style="height: 400px; overflow-y: auto;">
+                                    <h6 class="mb-3"><i class="fas fa-flag"></i> Top Pays Sources</h6>
+                                    <div id="countryStatsDetailed"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-3 bg-light border-top">
+                            <div class="row text-center">
+                                <div class="col-md-3">
+                                    <h6 class="mb-1 text-primary" id="totalCountriesDetailed">-</h6>
+                                    <small class="text-muted">Pays sources</small>
+                                </div>
+                                <div class="col-md-3">
+                                    <h6 class="mb-1 text-danger" id="totalAttacksDetailed">-</h6>
+                                    <small class="text-muted">Total attaques</small>
+                                </div>
+                                <div class="col-md-3">
+                                    <h6 class="mb-1 text-warning" id="topCountryDetailed">-</h6>
+                                    <small class="text-muted">Pays principal</small>
+                                </div>
+                                <div class="col-md-3">
+                                    <h6 class="mb-1 text-info" id="concentrationDetailed">-</h6>
+                                    <small class="text-muted">Concentration</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Types d'attaques -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h6><i class="fas fa-shield-virus"></i> Top Signatures d'attaques</h6>
+                    </div>
+                    <div class="card-body">
+                        {% if analysis.attacks.attack_types %}
+                            <div class="row">
+                                {% for attack in analysis.attacks.attack_types|slice(0, 12) %}
+                                    <div class="col-md-6 mb-3">
+                                        <div class="card bg-light">
+                                            <div class="card-body">
+                                                <div class="d-flex justify-content-between">
+                                                    <div>
+                                                        <h6 class="card-title">{{ attack.signature|slice(0, 40) }}{% if attack.signature|length > 40 %}...{% endif %}</h6>
+                                                        <p class="card-text small">
+                                                            <span class="badge bg-primary">{{ attack.count }} événements</span>
+                                                            <span class="badge bg-secondary">{{ attack.unique_sources }} sources</span>
+                                                        </p>
+                                                    </div>
+                                                    <div>
+                                                        {% if attack.severity %}
+                                                            <span class="badge bg-{{ attack.severity == 'critical' ? 'danger' : (attack.severity == 'high' ? 'warning' : 'info') }}">
+                                                                {{ attack.severity|title }}
+                                                            </span>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</section>
+
+<!-- Anomalies -->
+<section id="anomalies">
+    {% if analysis and analysis.anomalies %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5><i class="fas fa-exclamation-triangle text-warning"></i> Anomalies détectées</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <h6>Sources à volume élevé</h6>
+                        {% if analysis.anomalies.high_volume_sources %}
+                            {% for source in analysis.anomalies.high_volume_sources|slice(0, 5) %}
+                                <div class="alert alert-warning py-2">
+                                    <strong>{{ source.src_ip }}</strong><br>
+                                    <small>{{ source.event_count }} événements</small>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted">Aucune anomalie détectée</p>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-4">
+                        <h6>Ports inhabituels</h6>
+                        {% if analysis.anomalies.unusual_ports %}
+                            {% for port in analysis.anomalies.unusual_ports|slice(0, 5) %}
+                                <div class="alert alert-info py-2">
+                                    <strong>Port {{ port.dst_port }}</strong><br>
+                                    <small>{{ port.count }} connexions</small>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted">Aucun port inhabituel</p>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-4">
+                        <h6>Activité hors heures</h6>
+                        {% if analysis.anomalies.off_hours_activity %}
+                            {% for activity in analysis.anomalies.off_hours_activity|slice(0, 5) %}
+                                <div class="alert alert-danger py-2">
+                                    <strong>{{ activity.src_ip }}</strong><br>
+                                    <small>{{ activity.count }} événements nocturnes</small>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted">Aucune activité suspecte</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</section>
+
+<!-- Recommandations -->
+<section id="recommendations">
+    {% if analysis and analysis.recommendations %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5><i class="fas fa-shield-alt text-success"></i> Recommandations de sécurité</h5>
+            </div>
+            <div class="card-body">
+                {% for rec in analysis.recommendations %}
+                    <div class="alert alert-{{ rec.priority == 'critical' ? 'danger' : (rec.priority == 'high' ? 'warning' : 'info') }}">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h6 class="alert-heading">
+                                    <i class="fas fa-{{ rec.type == 'firewall' ? 'fire' : 'shield-alt' }}"></i>
+                                    {{ rec.title }}
+                                    <span class="badge badge-light ms-2">{{ rec.priority|title }}</span>
+                                </h6>
+                                <p class="mb-1">{{ rec.description }}</p>
+                                <small>Action recommandée: {{ rec.action }}</small>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+</section>
+
+<!-- Modal détails événement -->
+<div class="modal fade" id="eventDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Détails de l'événement</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="eventDetailsBody">
+                <div class="text-center">
+                    <div class="spinner-border" role="status">
+                        <span class="visually-hidden">Chargement...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function showEventDetails(eventId) {
+    const modal = new bootstrap.Modal(document.getElementById('eventDetailsModal'));
+    const body = document.getElementById('eventDetailsBody');
+
+    body.innerHTML = '<div class="text-center"><div class="spinner-border" role="status"><span class="visually-hidden">Chargement...</span></div></div>';
+    modal.show();
+
+    fetch(`/api/v1/events/${eventId}/details`)
+        .then(response => response.json())
+        .then(data => {
+            const event = data.event;
+            const context = data.context;
+
+            body.innerHTML = `
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Informations de base</h6>
+                        <table class="table table-sm">
+                            <tr><td><strong>Timestamp:</strong></td><td>${event.timestamp}</td></tr>
+                            <tr><td><strong>Source:</strong></td><td class="font-monospace">${event.src_ip}:${event.src_port || ''}</td></tr>
+                            <tr><td><strong>Destination:</strong></td><td class="font-monospace">${event.dst_ip}:${event.dst_port || ''}</td></tr>
+                            <tr><td><strong>Protocole:</strong></td><td>${event.protocol || 'N/A'}</td></tr>
+                            <tr><td><strong>Signature:</strong></td><td>${event.signature || 'N/A'}</td></tr>
+                            <tr><td><strong>Sévérité:</strong></td><td><span class="badge bg-${event.severity == 'critical' ? 'danger' : (event.severity == 'high' ? 'warning' : 'info')}">${event.severity || 'N/A'}</span></td></tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Enrichissement</h6>
+                        <table class="table table-sm">
+                            <tr><td><strong>Pays source:</strong></td><td>${event.src_country || 'N/A'}</td></tr>
+                            <tr><td><strong>Ville source:</strong></td><td>${event.src_city || 'N/A'}</td></tr>
+                            <tr><td><strong>Réputation:</strong></td><td>${event.src_reputation || 'N/A'}</td></tr>
+                            <tr><td><strong>Score d'abus:</strong></td><td>${event.src_abuse_score || 'N/A'}</td></tr>
+                            <tr><td><strong>MITRE Tactique:</strong></td><td>${event.tactic_name || 'N/A'}</td></tr>
+                            <tr><td><strong>MITRE Technique:</strong></td><td>${event.technique_name || 'N/A'}</td></tr>
+                        </table>
+                    </div>
+                </div>
+
+                <h6 class="mt-3">Message brut</h6>
+                <pre class="bg-light p-2 small">${event.raw_message}</pre>
+
+                ${context && context.related_events && context.related_events.length > 0 ?
+                    `<h6 class="mt-3">Événements liés (${context.related_events.length})</h6>
+                     <div class="table-responsive" style="max-height: 200px; overflow-y: auto;">
+                         <table class="table table-sm">
+                             <thead><tr><th>Timestamp</th><th>Source</th><th>Signature</th></tr></thead>
+                             <tbody>
+                                 ${context.related_events.slice(0, 10).map(rel =>
+                                     `<tr><td>${rel.timestamp}</td><td class="font-monospace">${rel.src_ip}</td><td>${rel.signature}</td></tr>`
+                                 ).join('')}
+                             </tbody>
+                         </table>
+                     </div>` : ''
+                }
+            `;
+        })
+        .catch(error => {
+            body.innerHTML = '<div class="alert alert-danger">Erreur lors du chargement des détails</div>';
+        });
+}
+
+function refreshAnalysis() {
+    location.reload();
+}
+
+// Auto-submit form on filter change
+document.querySelectorAll('#filterForm select').forEach(select => {
+    select.addEventListener('change', function() {
+        document.getElementById('filterForm').submit();
+    });
+});
+
+// === CARTE GÉOGRAPHIQUE ===
+
+// Variables globales pour la carte
+let geoMap = null;
+let markersLayer = null;
+let heatLayer = null;
+let currentMapView = 'markers';
+
+// Charger Leaflet.js dynamiquement si pas déjà chargé
+if (typeof L === 'undefined') {
+    const leafletCSS = document.createElement('link');
+    leafletCSS.rel = 'stylesheet';
+    leafletCSS.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+    document.head.appendChild(leafletCSS);
+
+    const leafletJS = document.createElement('script');
+    leafletJS.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    leafletJS.onload = initializeGeoMap;
+    document.head.appendChild(leafletJS);
+} else {
+    // Leaflet déjà chargé
+    initializeGeoMap();
+}
+
+function initializeGeoMap() {
+    // Initialiser la carte une fois Leaflet chargé
+    loadGeoMapDetailed();
+}
+
+async function loadGeoMapDetailed() {
+    try {
+        const response = await fetch(`/api/v1/data/geomap/{{ file.id }}`);
+        const data = await response.json();
+
+        console.log('Données géographiques reçues:', data);
+
+        // Initialiser la carte Leaflet
+        if (!geoMap) {
+            geoMap = L.map('geoMap').setView([data.center?.lat || 20, data.center?.lng || 0], data.center?.zoom || 2);
+
+            // Ajouter les tuiles de base
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors',
+                maxZoom: 18,
+                minZoom: 2
+            }).addTo(geoMap);
+
+            // Créer les groupes de layers
+            markersLayer = L.layerGroup().addTo(geoMap);
+            heatLayer = L.layerGroup();
+        } else {
+            // Nettoyer les layers existants
+            markersLayer.clearLayers();
+            heatLayer.clearLayers();
+        }
+
+        // Ajouter les marqueurs
+        if (data.markers && data.markers.length > 0) {
+            data.markers.forEach(marker => {
+                const severity = marker.severity || 'medium';
+                const color = getSeverityColorDetailed(severity);
+                const radius = Math.max(8, Math.min(25, marker.events * 3));
+
+                const circleMarker = L.circleMarker([marker.lat, marker.lng], {
+                    radius: radius,
+                    fillColor: color,
+                    color: '#fff',
+                    weight: 2,
+                    opacity: 1,
+                    fillOpacity: 0.8
+                }).addTo(markersLayer);
+
+                // Popup avec informations détaillées
+                const popupContent = `
+                    <div>
+                        <h6><i class="fas fa-map-marker-alt"></i> ${marker.country}</h6>
+                        <div class="mb-2">
+                            <strong>IP:</strong> <code>${marker.ip}</code><br>
+                            <strong>Événements:</strong> <span class="badge bg-danger">${marker.events}</span><br>
+                            <strong>Sévérité:</strong> <span class="severity-indicator severity-${severity}"></span> ${severity}
+                        </div>
+                        <div class="d-grid gap-1">
+                            <button class="btn btn-sm btn-outline-primary" onclick="filterByIP('${marker.ip}')">
+                                <i class="fas fa-filter"></i> Filtrer par IP
+                            </button>
+                        </div>
+                    </div>
+                `;
+                circleMarker.bindPopup(popupContent);
+            });
+
+            // Préparer les données pour la heatmap
+            if (window.L && window.L.heatLayer) {
+                const heatData = data.markers.map(marker => [
+                    marker.lat,
+                    marker.lng,
+                    marker.events / Math.max(...data.markers.map(m => m.events))
+                ]);
+
+                const heat = L.heatLayer(heatData, {
+                    radius: 20,
+                    blur: 10,
+                    maxZoom: 15
+                }).addTo(heatLayer);
+            }
+        }
+
+        // Afficher les statistiques pays
+        displayCountryStatsDetailed(data.countries || []);
+
+        // Mettre à jour les métriques
+        updateMapMetricsDetailed(data);
+
+    } catch (error) {
+        console.error('Erreur lors du chargement de la carte:', error);
+        document.getElementById('geoMap').innerHTML =
+            '<div class="alert alert-warning m-3">Erreur lors du chargement des données géographiques. Veuillez actualiser la page.</div>';
+    }
+}
+
+function getSeverityColorDetailed(severity) {
+    const colors = {
+        'critical': '#dc3545',
+        'high': '#fd7e14',
+        'medium': '#ffc107',
+        'low': '#6c757d'
+    };
+    return colors[severity] || colors.medium;
+}
+
+function displayCountryStatsDetailed(countries) {
+    if (!countries || countries.length === 0) {
+        document.getElementById('countryStatsDetailed').innerHTML =
+            '<div class="text-muted text-center p-3">Aucune donnée géographique disponible</div>';
+        return;
+    }
+
+    const countryStatsHtml = countries
+        .slice(0, 15)
+        .map((country, index) => {
+            const flagCode = country.code ? country.code.toLowerCase() : 'xx';
+            const percentage = country.percentage || 0;
+            const barWidth = Math.max(5, percentage);
+
+            return `
+                <div class="country-stat-item p-2" onclick="centerOnCountryDetailed('${country.code}')">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center">
+                            <span class="me-2 text-muted" style="font-size: 10px; width: 15px;">#${index + 1}</span>
+                            <img src="https://flagcdn.com/w20/${flagCode}.png"
+                                 class="country-flag"
+                                 alt="${country.name}"
+                                 onerror="this.style.display='none'"
+                                 loading="lazy">
+                            <div>
+                                <div class="fw-bold" style="font-size: 13px;">${country.name}</div>
+                                <small class="text-muted">${country.unique_ips || 1} IPs uniques</small>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <div class="badge bg-danger mb-1">${country.events}</div>
+                            <div style="font-size: 10px; color: #6c757d;">${percentage.toFixed(1)}%</div>
+                        </div>
+                    </div>
+                    <div class="progress mt-2" style="height: 3px;">
+                        <div class="progress-bar bg-danger" style="width: ${barWidth}%"></div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+    document.getElementById('countryStatsDetailed').innerHTML = countryStatsHtml;
+}
+
+function updateMapMetricsDetailed(data) {
+    document.getElementById('totalCountriesDetailed').textContent = data.total_countries || 0;
+    document.getElementById('totalAttacksDetailed').textContent = (data.total_events || 0).toLocaleString();
+
+    if (data.countries && data.countries.length > 0) {
+        const topCountry = data.countries[0];
+        document.getElementById('topCountryDetailed').textContent = topCountry.name;
+
+        const concentration = data.countries.length > 0
+            ? Math.round((topCountry.events / data.total_events) * 100)
+            : 0;
+        document.getElementById('concentrationDetailed').textContent = concentration + '%';
+    } else {
+        document.getElementById('topCountryDetailed').textContent = 'N/A';
+        document.getElementById('concentrationDetailed').textContent = '0%';
+    }
+}
+
+function toggleMapView(viewType) {
+    currentMapView = viewType;
+
+    // Mettre à jour les boutons
+    document.getElementById('btn-markers').classList.remove('btn-primary', 'active');
+    document.getElementById('btn-markers').classList.add('btn-outline-primary');
+    document.getElementById('btn-heatmap').classList.remove('btn-primary', 'active');
+    document.getElementById('btn-heatmap').classList.add('btn-outline-secondary');
+
+    if (viewType === 'markers') {
+        document.getElementById('btn-markers').classList.remove('btn-outline-primary');
+        document.getElementById('btn-markers').classList.add('btn-primary', 'active');
+    } else {
+        document.getElementById('btn-heatmap').classList.remove('btn-outline-secondary');
+        document.getElementById('btn-heatmap').classList.add('btn-primary', 'active');
+    }
+
+    if (!geoMap) return;
+
+    // Switcher les layers
+    if (viewType === 'markers') {
+        if (geoMap.hasLayer(heatLayer)) geoMap.removeLayer(heatLayer);
+        if (!geoMap.hasLayer(markersLayer)) geoMap.addLayer(markersLayer);
+    } else if (viewType === 'heatmap') {
+        if (geoMap.hasLayer(markersLayer)) geoMap.removeLayer(markersLayer);
+        if (!geoMap.hasLayer(heatLayer)) geoMap.addLayer(heatLayer);
+    }
+}
+
+function centerOnCountryDetailed(countryCode) {
+    if (!geoMap) return;
+
+    // Coordonnées des pays
+    const countryCoords = {
+        'CN': [35.0, 105.0], 'RU': [60.0, 100.0], 'US': [40.0, -100.0],
+        'BR': [-15.0, -55.0], 'IN': [20.0, 77.0], 'DE': [51.0, 9.0],
+        'FR': [46.0, 2.0], 'GB': [54.0, -2.0], 'CA': [60.0, -95.0],
+        'AU': [-25.0, 133.0], 'JP': [36.0, 138.0], 'KR': [37.0, 127.5],
+        'NL': [52.5, 5.75], 'TR': [39.0, 35.0], 'IR': [32.0, 53.0]
+    };
+
+    const coords = countryCoords[countryCode];
+    if (coords) {
+        geoMap.setView(coords, 5);
+    }
+}
+
+function filterByIP(ipAddress) {
+    // Modifier l'URL pour ajouter le filtre par IP source
+    const url = new URL(window.location.href);
+    url.searchParams.set('source_ip', ipAddress);
+    window.location.href = url.toString();
+}
+</script>
+{% endblock %}

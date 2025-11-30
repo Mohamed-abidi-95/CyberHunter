@@ -1,0 +1,814 @@
+{% extends 'layout.twig' %}
+
+{% block head %}
+<!-- Leaflet.js pour les cartes -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.css" />
+<style>
+    .leaflet-popup-content {
+        font-size: 12px;
+    }
+    .country-stat-item {
+        cursor: pointer;
+        transition: background-color 0.2s;
+    }
+    .country-stat-item:hover {
+        background-color: #f8f9fa;
+    }
+    .country-flag {
+        width: 20px;
+        height: 15px;
+        margin-right: 8px;
+    }
+    .severity-indicator {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 5px;
+    }
+    .severity-critical { background-color: #dc3545; }
+    .severity-high { background-color: #fd7e14; }
+    .severity-medium { background-color: #ffc107; }
+    .severity-low { background-color: #6c757d; }
+</style>
+{% endblock %}
+
+{% block sidebar %}
+<nav class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+    <div class="position-sticky pt-3">
+        <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-muted">
+            <span>Visualisations</span>
+        </h6>
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link" href="#overview">
+                    <i class="fas fa-tachometer-alt"></i> Vue d'ensemble
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#timeseries">
+                    <i class="fas fa-chart-line"></i> Série temporelle
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#heatmap">
+                    <i class="fas fa-th"></i> Heatmap horaire
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#topcharts">
+                    <i class="fas fa-chart-bar"></i> Top sources/cibles
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#geomap">
+                    <i class="fas fa-globe"></i> Carte géographique
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#network">
+                    <i class="fas fa-project-diagram"></i> Graphe réseau
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#attacks">
+                    <i class="fas fa-shield-virus"></i> Types d'attaques
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#mitre">
+                    <i class="fas fa-crosshairs"></i> MITRE ATT&CK
+                </a>
+            </li>
+        </ul>
+    </div>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">{{ title }}</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="refreshAllCharts()">
+                <i class="fas fa-sync-alt"></i> Actualiser
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="exportDashboard()">
+                <i class="fas fa-download"></i> Exporter
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Vue d'ensemble -->
+<section id="overview">
+    <h3><i class="fas fa-tachometer-alt"></i> Vue d'ensemble</h3>
+    <div class="row" id="statsCards">
+        <!-- Les cartes de statistiques seront insérées ici -->
+    </div>
+</section>
+
+<!-- Série temporelle -->
+<section id="timeseries" class="mt-5">
+    <h3><i class="fas fa-chart-line"></i> Évolution temporelle des événements</h3>
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h6>Intervalle</h6>
+                    <select class="form-select" id="timeInterval" onchange="updateTimeSeries()">
+                        <option value="5m">5 minutes</option>
+                        <option value="1h" selected>1 heure</option>
+                        <option value="1d">1 jour</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-9">
+            <div class="chart-container">
+                <canvas id="timeSeriesChart"></canvas>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Heatmap -->
+<section id="heatmap" class="mt-5">
+    <h3><i class="fas fa-th"></i> Heatmap des événements par heure/jour</h3>
+    <div class="chart-container">
+        <div id="heatmapChart"></div>
+    </div>
+</section>
+
+<!-- Top charts -->
+<section id="topcharts" class="mt-5">
+    <h3><i class="fas fa-chart-bar"></i> Classifications et tendances</h3>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header"><h6>Top Sources d'attaques</h6></div>
+                <div class="card-body">
+                    <div class="chart-container" style="height: 300px;">
+                        <canvas id="topSourcesChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header"><h6>Ports les plus ciblés</h6></div>
+                <div class="card-body">
+                    <div class="chart-container" style="height: 300px;">
+                        <canvas id="topPortsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Carte géographique -->
+<section id="geomap" class="mt-5">
+    <h3><i class="fas fa-globe"></i> Répartition géographique des attaques</h3>
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6><i class="fas fa-map-marked-alt"></i> Carte mondiale des sources d'attaques</h6>
+                    <div class="btn-group btn-group-sm">
+                        <button type="button" class="btn btn-outline-primary active" onclick="toggleMapView('markers')">
+                            <i class="fas fa-map-marker-alt"></i> Marqueurs
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary" onclick="toggleMapView('heatmap')">
+                            <i class="fas fa-fire"></i> Heatmap
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div id="worldMap" style="height: 500px; width: 100%;"></div>
+                    <div class="p-3 bg-light">
+                        <div class="row text-center">
+                            <div class="col-md-3">
+                                <h6 class="mb-1 text-primary" id="totalCountries">-</h6>
+                                <small class="text-muted">Pays sources</small>
+                            </div>
+                            <div class="col-md-3">
+                                <h6 class="mb-1 text-danger" id="totalAttacks">-</h6>
+                                <small class="text-muted">Total attaques</small>
+                            </div>
+                            <div class="col-md-3">
+                                <h6 class="mb-1 text-warning" id="topCountry">-</h6>
+                                <small class="text-muted">Pays principal</small>
+                            </div>
+                            <div class="col-md-3">
+                                <h6 class="mb-1 text-info" id="concentration">-</h6>
+                                <small class="text-muted">Concentration</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h6><i class="fas fa-flag"></i> Top 15 pays sources</h6>
+                </div>
+                <div class="card-body p-0">
+                    <div id="countryStats" style="max-height: 450px; overflow-y: auto;"></div>
+                </div>
+                <div class="card-footer bg-transparent">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">Cliquez sur un pays pour centrer la carte</small>
+                        <button class="btn btn-sm btn-outline-primary" onclick="exportGeoData()">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Graphe réseau -->
+<section id="network" class="mt-5">
+    <h3><i class="fas fa-project-diagram"></i> Graphe des communications</h3>
+    <div class="chart-container">
+        <div id="networkGraph"></div>
+    </div>
+</section>
+
+<!-- Types d'attaques -->
+<section id="attacks" class="mt-5">
+    <h3><i class="fas fa-shield-virus"></i> Distribution des types d'attaques</h3>
+    <div class="row">
+        <div class="col-md-8">
+            <div class="chart-container">
+                <canvas id="attackTypesChart"></canvas>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header"><h6>Signatures les plus fréquentes</h6></div>
+                <div class="card-body">
+                    <div id="signatureStats" style="max-height: 400px; overflow-y: auto;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- MITRE ATT&CK -->
+<section id="mitre" class="mt-5 mb-5">
+    <h3><i class="fas fa-crosshairs"></i> Mapping MITRE ATT&CK</h3>
+    <div class="row">
+        <div class="col-md-8">
+            <div class="chart-container">
+                <div id="mitreChart"></div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header"><h6>Tactiques détectées</h6></div>
+                <div class="card-body">
+                    <div id="mitreStats"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<!-- Leaflet.js -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+
+<script>
+const fileId = {{ fileId }};
+let charts = {};
+let worldMap = null;
+let markersLayer = null;
+let heatLayer = null;
+let currentMapView = 'markers';
+
+// Configuration des couleurs
+const colors = {
+    primary: '#007bff',
+    success: '#28a745',
+    warning: '#ffc107',
+    danger: '#dc3545',
+    info: '#17a2b8',
+    secondary: '#6c757d'
+};
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadDashboard();
+});
+
+async function loadDashboard() {
+    try {
+        await Promise.all([
+            loadStatistics(),
+            loadTimeSeries(),
+            loadHeatmap(),
+            loadTopCharts(),
+            loadGeoMap(),
+            loadNetworkGraph(),
+            loadAttackTypes(),
+            loadMitreData()
+        ]);
+    } catch (error) {
+        console.error('Erreur lors du chargement du dashboard:', error);
+    }
+}
+
+// Charger les statistiques
+async function loadStatistics() {
+    const response = await fetch(`/api/v1/stats/${fileId}`);
+    const stats = await response.json();
+
+    const statsHtml = `
+        <div class="col-md-3">
+            <div class="card stat-card text-white">
+                <div class="card-body text-center">
+                    <h2>${stats.total_events?.toLocaleString() || 0}</h2>
+                    <p class="mb-0">Événements totaux</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h2>${stats.unique_sources || 0}</h2>
+                    <p class="mb-0">Sources uniques</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body text-center">
+                    <h2>${stats.unique_targets || 0}</h2>
+                    <p class="mb-0">Cibles uniques</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-danger text-white">
+                <div class="card-body text-center">
+                    <h2>${stats.critical_events || 0}</h2>
+                    <p class="mb-0">Événements critiques</p>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.getElementById('statsCards').innerHTML = statsHtml;
+}
+
+// Charger la série temporelle
+async function loadTimeSeries() {
+    const interval = document.getElementById('timeInterval').value;
+    const response = await fetch(`/api/v1/data/timeseries/${fileId}?interval=${interval}`);
+    const data = await response.json();
+
+    const ctx = document.getElementById('timeSeriesChart').getContext('2d');
+
+    if (charts.timeSeries) {
+        charts.timeSeries.destroy();
+    }
+
+    charts.timeSeries = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: data.map(d => new Date(d.timestamp).toLocaleString()),
+            datasets: [{
+                label: 'Événements',
+                data: data.map(d => d.total),
+                borderColor: colors.primary,
+                backgroundColor: colors.primary + '20',
+                tension: 0.1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+
+// Charger la heatmap
+async function loadHeatmap() {
+    const response = await fetch(`/api/v1/data/heatmap/${fileId}`);
+    const data = await response.json();
+
+    // Créer la heatmap avec D3.js
+    const margin = {top: 20, right: 20, bottom: 30, left: 40};
+    const width = 800 - margin.left - margin.right;
+    const height = 400 - margin.top - margin.bottom;
+
+    d3.select("#heatmapChart").selectAll("*").remove();
+
+    const svg = d3.select("#heatmapChart")
+        .append("svg")
+        .attr("width", width + margin.left + margin.right)
+        .attr("height", height + margin.top + margin.bottom)
+        .append("g")
+        .attr("transform", `translate(${margin.left},${margin.top})`);
+
+    // Configuration de la heatmap
+    const days = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+    const hours = Array.from({length: 24}, (_, i) => i);
+
+    const x = d3.scaleBand().range([0, width]).domain(hours).padding(0.01);
+    const y = d3.scaleBand().range([height, 0]).domain(days).padding(0.01);
+
+    const maxValue = d3.max(data, d => d.value);
+    const colorScale = d3.scaleSequential(d3.interpolateReds).domain([0, maxValue]);
+
+    svg.selectAll(".cell")
+        .data(data)
+        .enter()
+        .append("rect")
+        .attr("class", "cell")
+        .attr("x", d => x(d.hour))
+        .attr("y", d => y(d.day))
+        .attr("width", x.bandwidth())
+        .attr("height", y.bandwidth())
+        .style("fill", d => colorScale(d.value))
+        .append("title")
+        .text(d => `${d.day} ${d.hour}h: ${d.value} événements`);
+
+    // Axes
+    svg.append("g")
+        .attr("transform", `translate(0,${height})`)
+        .call(d3.axisBottom(x).tickFormat(d => `${d}h`));
+
+    svg.append("g")
+        .call(d3.axisLeft(y));
+}
+
+// Autres fonctions de chargement...
+async function loadTopCharts() {
+    // Top Sources
+    const sourcesResponse = await fetch(`/api/v1/data/topsources/${fileId}?limit=10`);
+    const sourcesData = await sourcesResponse.json();
+
+    const sourcesCtx = document.getElementById('topSourcesChart').getContext('2d');
+    charts.topSources = new Chart(sourcesCtx, {
+        type: 'bar',
+        data: {
+            labels: sourcesData.map(d => d.src_ip),
+            datasets: [{
+                label: 'Événements',
+                data: sourcesData.map(d => d.event_count),
+                backgroundColor: colors.danger
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+
+    // Top Ports
+    const portsResponse = await fetch(`/api/v1/data/topports/${fileId}?limit=10`);
+    const portsData = await portsResponse.json();
+
+    const portsCtx = document.getElementById('topPortsChart').getContext('2d');
+    charts.topPorts = new Chart(portsCtx, {
+        type: 'doughnut',
+        data: {
+            labels: portsData.map(d => `${d.dst_port}/${d.protocol}`),
+            datasets: [{
+                data: portsData.map(d => d.event_count),
+                backgroundColor: [
+                    colors.primary, colors.success, colors.warning,
+                    colors.danger, colors.info, colors.secondary
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+}
+
+async function loadGeoMap() {
+    try {
+        const response = await fetch(`/api/v1/data/geomap/${fileId}`);
+        const data = await response.json();
+
+        console.log('Données géographiques reçues:', data);
+
+        // Initialiser la carte Leaflet si elle n'existe pas
+        if (!worldMap) {
+            worldMap = L.map('worldMap').setView([data.center.lat, data.center.lng], data.center.zoom);
+
+            // Ajouter les tuiles de base
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors',
+                maxZoom: 18,
+                minZoom: 2
+            }).addTo(worldMap);
+
+            // Créer les groupes de layers
+            markersLayer = L.layerGroup().addTo(worldMap);
+            heatLayer = L.layerGroup();
+        } else {
+            // Nettoyer les layers existants
+            markersLayer.clearLayers();
+            heatLayer.clearLayers();
+        }
+
+        // Ajouter les marqueurs
+        if (data.markers && data.markers.length > 0) {
+            data.markers.forEach(marker => {
+                const severity = marker.severity || 'medium';
+                const color = getSeverityColor(severity);
+                const radius = Math.max(5, Math.min(30, marker.events / 2));
+
+                const circleMarker = L.circleMarker([marker.lat, marker.lng], {
+                    radius: radius,
+                    fillColor: color,
+                    color: '#fff',
+                    weight: 2,
+                    opacity: 1,
+                    fillOpacity: 0.7
+                }).addTo(markersLayer);
+
+                // Popup avec informations détaillées
+                const popupContent = `
+                    <div>
+                        <h6><i class="fas fa-map-marker-alt"></i> ${marker.country}</h6>
+                        <div class="mb-2">
+                            <strong>IP:</strong> <code>${marker.ip}</code><br>
+                            <strong>Événements:</strong> <span class="badge bg-danger">${marker.events}</span><br>
+                            <strong>Sévérité:</strong> <span class="severity-indicator severity-${severity}"></span> ${severity}
+                        </div>
+                        <div class="d-grid gap-1">
+                            <button class="btn btn-sm btn-outline-primary" onclick="analyzeIP('${marker.ip}')">
+                                <i class="fas fa-search"></i> Analyser cette IP
+                            </button>
+                            <button class="btn btn-sm btn-outline-secondary" onclick="centerOnCountry('${marker.country_code}')">
+                                <i class="fas fa-globe"></i> Voir le pays
+                            </button>
+                        </div>
+                    </div>
+                `;
+                circleMarker.bindPopup(popupContent);
+            });
+
+            // Préparer les données pour la heatmap
+            const heatData = data.markers.map(marker => [
+                marker.lat,
+                marker.lng,
+                marker.events / Math.max(...data.markers.map(m => m.events))
+            ]);
+
+            if (window.L.heatLayer) {
+                const heat = L.heatLayer(heatData, {
+                    radius: 25,
+                    blur: 15,
+                    maxZoom: 17
+                }).addTo(heatLayer);
+            }
+        }
+
+        // Afficher les statistiques pays
+        displayCountryStats(data.countries);
+
+        // Mettre à jour les métriques de la carte
+        updateMapMetrics(data);
+
+    } catch (error) {
+        console.error('Erreur lors du chargement de la carte:', error);
+        document.getElementById('worldMap').innerHTML =
+            '<div class="alert alert-warning m-3">Erreur lors du chargement des données géographiques</div>';
+    }
+}
+
+function getSeverityColor(severity) {
+    const colors = {
+        'critical': '#dc3545',
+        'high': '#fd7e14',
+        'medium': '#ffc107',
+        'low': '#6c757d'
+    };
+    return colors[severity] || colors.medium;
+}
+
+function displayCountryStats(countries) {
+    if (!countries || countries.length === 0) {
+        document.getElementById('countryStats').innerHTML =
+            '<div class="p-3 text-muted text-center">Aucune donnée géographique disponible</div>';
+        return;
+    }
+
+    const countryStatsHtml = countries
+        .slice(0, 15)
+        .map((country, index) => {
+            const flagCode = country.code.toLowerCase();
+            const percentage = country.percentage || 0;
+            const barWidth = Math.max(5, percentage);
+
+            return `
+                <div class="country-stat-item p-2 border-bottom" onclick="centerOnCountry('${country.code}')">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center">
+                            <span class="me-2 text-muted" style="font-size: 10px; width: 15px;">#${index + 1}</span>
+                            <img src="https://flagcdn.com/w20/${flagCode}.png"
+                                 class="country-flag"
+                                 alt="${country.name}"
+                                 onerror="this.style.display='none'"
+                                 loading="lazy">
+                            <div>
+                                <div class="fw-bold" style="font-size: 13px;">${country.name}</div>
+                                <small class="text-muted">${country.unique_ips} IPs uniques</small>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <div class="badge bg-danger mb-1">${country.events}</div>
+                            <div style="font-size: 10px; color: #6c757d;">${percentage}%</div>
+                        </div>
+                    </div>
+                    <div class="progress mt-2" style="height: 3px;">
+                        <div class="progress-bar bg-danger" style="width: ${barWidth}%"></div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+    document.getElementById('countryStats').innerHTML = countryStatsHtml;
+}
+
+function updateMapMetrics(data) {
+    document.getElementById('totalCountries').textContent = data.total_countries || 0;
+    document.getElementById('totalAttacks').textContent = (data.total_events || 0).toLocaleString();
+
+    if (data.countries && data.countries.length > 0) {
+        const topCountry = data.countries[0];
+        document.getElementById('topCountry').textContent = topCountry.name;
+
+        const concentration = data.countries.length > 0
+            ? Math.round((topCountry.events / data.total_events) * 100)
+            : 0;
+        document.getElementById('concentration').textContent = concentration + '%';
+    } else {
+        document.getElementById('topCountry').textContent = 'N/A';
+        document.getElementById('concentration').textContent = '0%';
+    }
+}
+
+function toggleMapView(viewType) {
+    currentMapView = viewType;
+
+    // Mettre à jour les boutons
+    document.querySelectorAll('[onclick*="toggleMapView"]').forEach(btn => {
+        btn.classList.remove('btn-primary', 'active');
+        btn.classList.add('btn-outline-secondary');
+    });
+
+    const activeBtn = document.querySelector(`[onclick*="'${viewType}'"]`);
+    if (activeBtn) {
+        activeBtn.classList.remove('btn-outline-secondary');
+        activeBtn.classList.add('btn-outline-primary', 'active');
+    }
+
+    if (!worldMap) return;
+
+    // Switcher les layers
+    if (viewType === 'markers') {
+        if (worldMap.hasLayer(heatLayer)) worldMap.removeLayer(heatLayer);
+        if (!worldMap.hasLayer(markersLayer)) worldMap.addLayer(markersLayer);
+    } else if (viewType === 'heatmap') {
+        if (worldMap.hasLayer(markersLayer)) worldMap.removeLayer(markersLayer);
+        if (!worldMap.hasLayer(heatLayer)) worldMap.addLayer(heatLayer);
+    }
+}
+
+function centerOnCountry(countryCode) {
+    if (!worldMap) return;
+
+    // Coordonnées des pays (échantillon)
+    const countryCoords = {
+        'CN': [35.0, 105.0], 'RU': [60.0, 100.0], 'US': [40.0, -100.0],
+        'BR': [-15.0, -55.0], 'IN': [20.0, 77.0], 'DE': [51.0, 9.0],
+        'FR': [46.0, 2.0], 'GB': [54.0, -2.0], 'CA': [60.0, -95.0],
+        'AU': [-25.0, 133.0], 'JP': [36.0, 138.0], 'KR': [37.0, 127.5],
+        'NL': [52.5, 5.75], 'TR': [39.0, 35.0], 'IR': [32.0, 53.0]
+    };
+
+    const coords = countryCoords[countryCode];
+    if (coords) {
+        worldMap.setView(coords, 5);
+    }
+}
+
+function analyzeIP(ipAddress) {
+    // Rediriger vers l'analyse détaillée avec filtre sur cette IP
+    window.open(`/analysis/detailed/1?source_ip=${ipAddress}`, '_blank');
+}
+
+function exportGeoData() {
+    fetch(`/api/v1/data/geomap/${fileId}`)
+        .then(response => response.json())
+        .then(data => {
+            // Créer un CSV des données géographiques
+            const csvContent = [
+                'Country,Country_Code,Events,Unique_IPs,Percentage',
+                ...data.countries.map(c =>
+                    `"${c.name}","${c.code}",${c.events},${c.unique_ips},${c.percentage || 0}`
+                )
+            ].join('\n');
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `geographic_analysis_${fileId}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        })
+        .catch(error => {
+            console.error('Erreur lors de l\'export:', error);
+            alert('Erreur lors de l\'export des données géographiques');
+        });
+}
+
+async function loadNetworkGraph() {
+    document.getElementById('networkGraph').innerHTML =
+        '<div class="alert alert-info">Graphe réseau en cours de développement</div>';
+}
+
+async function loadAttackTypes() {
+    const response = await fetch(`/api/v1/data/attacks/${fileId}`);
+    const data = await response.json();
+
+    const ctx = document.getElementById('attackTypesChart').getContext('2d');
+    charts.attacks = new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: data.map(d => d.attack_type),
+            datasets: [{
+                data: data.map(d => d.event_count),
+                backgroundColor: [
+                    colors.primary, colors.success, colors.warning,
+                    colors.danger, colors.info, colors.secondary
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+
+    // Affichage des signatures
+    const signaturesHtml = data
+        .slice(0, 20)
+        .map(attack =>
+            `<div class="d-flex justify-content-between mb-1">
+                <span class="text-truncate" style="max-width: 200px;" title="${attack.attack_type}">
+                    ${attack.attack_type}
+                </span>
+                <span class="badge bg-primary">${attack.event_count}</span>
+            </div>`
+        ).join('');
+
+    document.getElementById('signatureStats').innerHTML = signaturesHtml;
+}
+
+async function loadMitreData() {
+    document.getElementById('mitreChart').innerHTML =
+        '<div class="alert alert-info">Visualisation MITRE ATT&CK en cours de développement</div>';
+    document.getElementById('mitreStats').innerHTML =
+        '<div class="alert alert-info">Statistiques MITRE en cours de développement</div>';
+}
+
+// Fonctions utilitaires
+function updateTimeSeries() {
+    loadTimeSeries();
+}
+
+function refreshAllCharts() {
+    loadDashboard();
+}
+
+function exportDashboard() {
+    alert('Fonctionnalité d\'export en cours de développement');
+}
+</script>
+{% endblock %}

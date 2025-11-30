@@ -1,0 +1,53 @@
+# Fichier de logs Apache - Attaques web réalistes
+# Format: IP - - [timestamp] "METHOD /path HTTP/version" status size "referer" "user-agent"
+
+203.0.113.45 - - [30/Nov/2025:08:15:23 +0100] "POST /wp-login.php HTTP/1.1" 200 1234 "-" "Mozilla/5.0 (compatible; MSIE 6.0; Windows NT 5.1)"
+203.0.113.45 - - [30/Nov/2025:08:15:24 +0100] "POST /wp-login.php HTTP/1.1" 200 1234 "-" "Mozilla/5.0 (compatible; MSIE 6.0; Windows NT 5.1)"
+203.0.113.45 - - [30/Nov/2025:08:15:25 +0100] "POST /wp-login.php HTTP/1.1" 403 567 "-" "Mozilla/5.0 (compatible; MSIE 6.0; Windows NT 5.1)"
+
+198.51.100.23 - - [30/Nov/2025:09:30:12 +0100] "GET /admin/ HTTP/1.1" 404 789 "-" "Nmap Scripting Engine"
+198.51.100.23 - - [30/Nov/2025:09:30:13 +0100] "GET /administrator/ HTTP/1.1" 404 789 "-" "Nmap Scripting Engine"
+198.51.100.23 - - [30/Nov/2025:09:30:14 +0100] "GET /manager/html HTTP/1.1" 404 789 "-" "Nmap Scripting Engine"
+198.51.100.23 - - [30/Nov/2025:09:30:15 +0100] "GET /phpmyadmin/ HTTP/1.1" 404 789 "-" "Nmap Scripting Engine"
+
+203.0.113.67 - - [30/Nov/2025:10:45:30 +0100] "GET /uploads/malware.exe HTTP/1.1" 200 10240 "http://malicious-site.com/" "wget/1.20.3"
+203.0.113.89 - - [30/Nov/2025:10:47:00 +0100] "POST /search.php HTTP/1.1" 500 2048 "http://example.com/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+198.51.100.67 - - [30/Nov/2025:10:47:30 +0100] "GET /index.php?id=<script>alert('XSS')</script> HTTP/1.1" 200 1536 "-" "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36"
+
+203.0.113.100 - - [30/Nov/2025:11:16:30 +0100] "GET /test.php?id=1' OR '1'='1 HTTP/1.1" 200 4096 "-" "sqlmap/1.4.7"
+203.0.113.100 - - [30/Nov/2025:11:16:45 +0100] "GET /test.php?id=1' UNION SELECT 1,2,3-- HTTP/1.1" 200 4096 "-" "sqlmap/1.4.7"
+203.0.113.100 - - [30/Nov/2025:11:17:00 +0100] "GET /test.php?id=1' AND (SELECT COUNT(*) FROM users)>0-- HTTP/1.1" 200 4096 "-" "sqlmap/1.4.7"
+
+192.168.1.75 - - [30/Nov/2025:12:30:45 +0100] "POST /api/upload HTTP/1.1" 200 20480 "-" "Python-urllib/3.8"
+192.168.1.75 - - [30/Nov/2025:12:31:15 +0100] "GET /downloads/config.txt HTTP/1.1" 200 1024 "-" "curl/7.68.0"
+192.168.1.85 - - [30/Nov/2025:12:32:00 +0100] "POST /api/exfiltrate HTTP/1.1" 200 50240 "-" "Python-requests/2.25.1"
+
+8.8.8.8 - - [30/Nov/2025:13:15:30 +0100] "GET /dns-query?name=evil.tk&type=A HTTP/1.1" 200 512 "-" "dig/9.16.1"
+192.168.1.40 - - [30/Nov/2025:13:16:00 +0100] "GET /resolve?domain=suspicious.bit HTTP/1.1" 200 256 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
+
+203.0.113.200 - - [30/Nov/2025:15:45:12 +0100] "GET / HTTP/1.0" 408 0 "-" ""
+203.0.113.201 - - [30/Nov/2025:15:45:13 +0100] "GET / HTTP/1.0" 408 0 "-" ""
+203.0.113.202 - - [30/Nov/2025:15:45:14 +0100] "GET / HTTP/1.0" 408 0 "-" ""
+203.0.113.203 - - [30/Nov/2025:15:45:15 +0100] "GET / HTTP/1.0" 408 0 "-" ""
+
+198.51.100.120 - - [30/Nov/2025:16:20:45 +0100] "GET /ftp/ HTTP/1.1" 200 2048 "-" "FileZilla/3.52.2"
+198.51.100.120 - - [30/Nov/2025:16:21:15 +0100] "PUT /uploads/backdoor.php HTTP/1.1" 201 4096 "-" "curl/7.68.0"
+
+203.0.113.150 - - [30/Nov/2025:17:30:30 +0100] "GET /exploit/ms17-010 HTTP/1.1" 200 15360 "-" "Metasploit Framework"
+198.51.100.180 - - [30/Nov/2025:17:31:00 +0100] "GET /flash/exploit.swf HTTP/1.1" 200 8192 "http://exploit-kit.com/" "Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 6.1)"
+203.0.113.175 - - [30/Nov/2025:17:31:30 +0100] "POST /struts2/exploit HTTP/1.1" 200 12288 "-" "Apache-HttpClient/4.5.2"
+
+192.168.1.90 - - [30/Nov/2025:18:15:45 +0100] "GET /secure/data.json HTTP/1.1" 200 5120 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+203.0.113.220 - - [30/Nov/2025:18:16:15 +0100] "POST /ssl/cert HTTP/1.1" 200 2560 "-" "OpenSSL/1.1.1f"
+
+192.168.1.100 - - [30/Nov/2025:19:45:30 +0100] "POST /api/upload-large HTTP/1.1" 200 104857600 "-" "Python-requests/2.25.1"
+192.168.1.100 - - [30/Nov/2025:19:46:00 +0100] "POST /transfer/sensitive-data HTTP/1.1" 200 52428800 "-" "curl/7.68.0"
+
+203.0.113.180 - - [30/Nov/2025:20:30:15 +0100] "GET /webmin/session_login.cgi HTTP/1.1" 200 1024 "-" "Nikto/2.1.6"
+198.51.100.190 - - [30/Nov/2025:20:30:45 +0100] "GET /snmp/community HTTP/1.1" 200 512 "-" "snmpwalk/5.8"
+
+192.168.1.130 - - [30/Nov/2025:23:15:30 +0100] "POST /ssh/connect HTTP/1.1" 200 256 "-" "paramiko/2.7.1"
+192.168.1.140 - - [30/Nov/2025:23:45:15 +0100] "GET /c2/beacon HTTP/1.1" 200 128 "-" "User-Agent-Randomizer/1.0"
+192.168.1.150 - - [30/Nov/2025:23:55:45 +0100] "POST /dns/tunnel HTTP/1.1" 200 1024 "-" "DNSCat2/0.7"
+
+203.0.113.88 - - [30/Nov/2025:23:55:30 +0100] "GET /apt/heartbeat HTTP/1.1" 200 64 "-" "Advanced-Persistent-Threat/1.0"

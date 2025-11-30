@@ -1,0 +1,420 @@
+{
+    "markers": [
+        {
+            "lat": 55.4,
+            "lng": -1.4,
+            "ip": "198.51.100.23",
+            "country": "United Kingdom",
+            "country_code": "GB",
+            "events": 4,
+            "severity": "critical",
+            "radius": 8
+        },
+        {
+            "lat": 48.55,
+            "lng": 4.2,
+            "ip": "203.0.113.45",
+            "country": "Germany",
+            "country_code": "DE",
+            "events": 3,
+            "severity": "critical",
+            "radius": 6
+        },
+        {
+            "lat": 50.05,
+            "lng": 10.2,
+            "ip": "203.0.113.100",
+            "country": "Germany",
+            "country_code": "DE",
+            "events": 2,
+            "severity": "critical",
+            "radius": 5
+        },
+        {
+            "lat": 39.6,
+            "lng": -96.6,
+            "ip": "198.51.100.120",
+            "country": "United States",
+            "country_code": "US",
+            "events": 2,
+            "severity": "critical",
+            "radius": 5
+        },
+        {
+            "lat": 47.6,
+            "lng": 3.4000000000000004,
+            "ip": "192.168.1.75",
+            "country": "France",
+            "country_code": "FR",
+            "events": 2,
+            "severity": "critical",
+            "radius": 5
+        },
+        {
+            "lat": 33,
+            "lng": 102,
+            "ip": "192.168.1.40",
+            "country": "China",
+            "country_code": "CN",
+            "events": 2,
+            "severity": "high",
+            "radius": 5
+        },
+        {
+            "lat": 47.1,
+            "lng": 1.4,
+            "ip": "192.168.1.100",
+            "country": "France",
+            "country_code": "FR",
+            "events": 2,
+            "severity": "critical",
+            "radius": 5
+        },
+        {
+            "lat": 20.95,
+            "lng": 75.8,
+            "ip": "8.8.8.8",
+            "country": "India",
+            "country_code": "IN",
+            "events": 1,
+            "severity": "critical",
+            "radius": 5
+        },
+        {
+            "lat": -14.6,
+            "lng": -58.4,
+            "ip": "203.0.113.89",
+            "country": "Brazil",
+            "country_code": "BR",
+            "events": 1,
+            "severity": "critical",
+            "radius": 5
+        },
+        {
+            "lat": 49.05,
+            "lng": 6.199999999999999,
+            "ip": "203.0.113.67",
+            "country": "Germany",
+            "country_code": "DE",
+            "events": 1,
+            "severity": "critical",
+            "radius": 5
+        },
+        {
+            "lat": 48.1,
+            "lng": 5.4,
+            "ip": "203.0.113.220",
+            "country": "France",
+            "country_code": "FR",
+            "events": 1,
+            "severity": "critical",
+            "radius": 5
+        },
+        {
+            "lat": -25,
+            "lng": 128,
+            "ip": "203.0.113.202",
+            "country": "Australia",
+            "country_code": "AU",
+            "events": 1,
+            "severity": "high",
+            "radius": 5
+        },
+        {
+            "lat": 38.5,
+            "lng": 128.5,
+            "ip": "203.0.113.201",
+            "country": "South Korea",
+            "country_code": "KR",
+            "events": 1,
+            "severity": "high",
+            "radius": 5
+        },
+        {
+            "lat": 44.6,
+            "lng": 1.4,
+            "ip": "203.0.113.200",
+            "country": "France",
+            "country_code": "FR",
+            "events": 1,
+            "severity": "high",
+            "radius": 5
+        },
+        {
+            "lat": 18.45,
+            "lng": 75.8,
+            "ip": "203.0.113.180",
+            "country": "India",
+            "country_code": "IN",
+            "events": 1,
+            "severity": "critical",
+            "radius": 5
+        },
+        {
+            "lat": 41.85,
+            "lng": -97.6,
+            "ip": "203.0.113.175",
+            "country": "United States",
+            "country_code": "US",
+            "events": 1,
+            "severity": "critical",
+            "radius": 5
+        },
+        {
+            "lat": 41.4,
+            "lng": 39.6,
+            "ip": "203.0.113.150",
+            "country": "Turkey",
+            "country_code": "TR",
+            "events": 1,
+            "severity": "critical",
+            "radius": 5
+        },
+        {
+            "lat": 59.2,
+            "lng": -93.2,
+            "ip": "198.51.100.89",
+            "country": "Canada",
+            "country_code": "CA",
+            "events": 1,
+            "severity": "critical",
+            "radius": 5
+        },
+        {
+            "lat": 33.45,
+            "lng": 53.8,
+            "ip": "198.51.100.67",
+            "country": "Iran",
+            "country_code": "IR",
+            "events": 1,
+            "severity": "critical",
+            "radius": 5
+        },
+        {
+            "lat": 59.95,
+            "lng": -90.2,
+            "ip": "198.51.100.45",
+            "country": "Canada",
+            "country_code": "CA",
+            "events": 1,
+            "severity": "critical",
+            "radius": 5
+        },
+        {
+            "lat": 59.95,
+            "lng": -90.2,
+            "ip": "198.51.100.190",
+            "country": "Canada",
+            "country_code": "CA",
+            "events": 1,
+            "severity": "critical",
+            "radius": 5
+        },
+        {
+            "lat": 57.7,
+            "lng": -99.2,
+            "ip": "198.51.100.180",
+            "country": "Canada",
+            "country_code": "CA",
+            "events": 1,
+            "severity": "critical",
+            "radius": 5
+        },
+        {
+            "lat": 49.05,
+            "lng": 6.199999999999999,
+            "ip": "192.168.1.90",
+            "country": "Germany",
+            "country_code": "DE",
+            "events": 1,
+            "severity": "critical",
+            "radius": 5
+        },
+        {
+            "lat": 46.35,
+            "lng": -1.5999999999999996,
+            "ip": "192.168.1.85",
+            "country": "France",
+            "country_code": "FR",
+            "events": 1,
+            "severity": "critical",
+            "radius": 5
+        },
+        {
+            "lat": -15.1,
+            "lng": -50.4,
+            "ip": "192.168.1.60",
+            "country": "Brazil",
+            "country_code": "BR",
+            "events": 1,
+            "severity": "critical",
+            "radius": 5
+        },
+        {
+            "lat": 43.6,
+            "lng": -2.6000000000000005,
+            "ip": "192.168.1.160",
+            "country": "France",
+            "country_code": "FR",
+            "events": 1,
+            "severity": "critical",
+            "radius": 5
+        },
+        {
+            "lat": 52.55,
+            "lng": 10.2,
+            "ip": "192.168.1.150",
+            "country": "Germany",
+            "country_code": "DE",
+            "events": 1,
+            "severity": "critical",
+            "radius": 5
+        },
+        {
+            "lat": 38.9,
+            "lng": 39.6,
+            "ip": "192.168.1.140",
+            "country": "Turkey",
+            "country_code": "TR",
+            "events": 1,
+            "severity": "critical",
+            "radius": 5
+        },
+        {
+            "lat": 51.35,
+            "lng": 6.15,
+            "ip": "192.168.1.130",
+            "country": "Netherlands",
+            "country_code": "NL",
+            "events": 1,
+            "severity": "critical",
+            "radius": 5
+        }
+    ],
+    "countries": [
+        {
+            "name": "Germany",
+            "code": "DE",
+            "events": 8,
+            "unique_ips": 5,
+            "lat": 48.55,
+            "lng": 4.2,
+            "percentage": 20.5
+        },
+        {
+            "name": "France",
+            "code": "FR",
+            "events": 8,
+            "unique_ips": 6,
+            "lat": 47.6,
+            "lng": 3.4000000000000004,
+            "percentage": 20.5
+        },
+        {
+            "name": "United Kingdom",
+            "code": "GB",
+            "events": 4,
+            "unique_ips": 1,
+            "lat": 55.4,
+            "lng": -1.4,
+            "percentage": 10.3
+        },
+        {
+            "name": "Canada",
+            "code": "CA",
+            "events": 4,
+            "unique_ips": 4,
+            "lat": 59.2,
+            "lng": -93.2,
+            "percentage": 10.3
+        },
+        {
+            "name": "United States",
+            "code": "US",
+            "events": 3,
+            "unique_ips": 2,
+            "lat": 39.6,
+            "lng": -96.6,
+            "percentage": 7.7
+        },
+        {
+            "name": "China",
+            "code": "CN",
+            "events": 2,
+            "unique_ips": 1,
+            "lat": 33,
+            "lng": 102,
+            "percentage": 5.1
+        },
+        {
+            "name": "India",
+            "code": "IN",
+            "events": 2,
+            "unique_ips": 2,
+            "lat": 20.95,
+            "lng": 75.8,
+            "percentage": 5.1
+        },
+        {
+            "name": "Brazil",
+            "code": "BR",
+            "events": 2,
+            "unique_ips": 2,
+            "lat": -14.6,
+            "lng": -58.4,
+            "percentage": 5.1
+        },
+        {
+            "name": "Turkey",
+            "code": "TR",
+            "events": 2,
+            "unique_ips": 2,
+            "lat": 41.4,
+            "lng": 39.6,
+            "percentage": 5.1
+        },
+        {
+            "name": "Australia",
+            "code": "AU",
+            "events": 1,
+            "unique_ips": 1,
+            "lat": -25,
+            "lng": 128,
+            "percentage": 2.6
+        },
+        {
+            "name": "South Korea",
+            "code": "KR",
+            "events": 1,
+            "unique_ips": 1,
+            "lat": 38.5,
+            "lng": 128.5,
+            "percentage": 2.6
+        },
+        {
+            "name": "Iran",
+            "code": "IR",
+            "events": 1,
+            "unique_ips": 1,
+            "lat": 33.45,
+            "lng": 53.8,
+            "percentage": 2.6
+        },
+        {
+            "name": "Netherlands",
+            "code": "NL",
+            "events": 1,
+            "unique_ips": 1,
+            "lat": 51.35,
+            "lng": 6.15,
+            "percentage": 2.6
+        }
+    ],
+    "total_events": 39,
+    "total_countries": 13,
+    "center": {
+        "lat": 38.67413793103449,
+        "lng": 0.5672413793103451,
+        "zoom": 2
+    }
+}

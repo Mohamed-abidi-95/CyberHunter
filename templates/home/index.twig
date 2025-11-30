@@ -1,0 +1,104 @@
+{% extends 'layout.twig' %}
+
+{% block content %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="jumbotron bg-primary text-white text-center py-5 rounded">
+            <h1 class="display-4">
+                <i class="fas fa-shield-alt"></i> DataOPS Log Analyzer
+            </h1>
+            <p class="lead">{{ description }}</p>
+            <hr class="my-4 bg-light">
+            <p>Plateforme avancée d'analyse de logs de sécurité avec enrichissement automatique et visualisations interactives</p>
+            <a class="btn btn-light btn-lg" href="/upload" role="button">
+                <i class="fas fa-upload"></i> Commencer l'analyse
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-upload fa-3x text-primary mb-3"></i>
+                <h5 class="card-title">Upload & Parsing</h5>
+                <p class="card-text">
+                    Uploadez vos fichiers de logs et bénéficiez d'un parsing automatique
+                    intelligent supportant de multiples formats (Suricata, Apache, pfSense, JSON, CSV).
+                </p>
+                <a href="/upload" class="btn btn-primary">Upload de logs</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-globe fa-3x text-success mb-3"></i>
+                <h5 class="card-title">Enrichissement</h5>
+                <p class="card-text">
+                    Enrichissement automatique avec données GeoIP, réputation IP,
+                    mapping MITRE ATT&CK, et informations ASN pour une analyse complète.
+                </p>
+                <a href="/analysis" class="btn btn-success">Voir les analyses</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-chart-line fa-3x text-warning mb-3"></i>
+                <h5 class="card-title">Visualisation</h5>
+                <p class="card-text">
+                    Tableaux de bord interactifs avec plus de 15 types de visualisations :
+                    cartes, graphiques temporels, heatmaps, matrices de corrélation.
+                </p>
+                <a href="/visualization" class="btn btn-warning">Dashboards</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-12">
+        <h2><i class="fas fa-chart-bar"></i> Types de visualisations disponibles</h2>
+        <div class="row mt-3">
+            <div class="col-md-6">
+                <ul class="list-group">
+                    <li class="list-group-item"><i class="fas fa-chart-line text-primary"></i> Time Series - Évolution temporelle</li>
+                    <li class="list-group-item"><i class="fas fa-th text-danger"></i> Heatmap horaire - Patterns d'activité</li>
+                    <li class="list-group-item"><i class="fas fa-chart-bar text-success"></i> Top Sources/Cibles - Classements</li>
+                    <li class="list-group-item"><i class="fas fa-network-wired text-info"></i> Ports ciblés - Services visés</li>
+                    <li class="list-group-item"><i class="fas fa-globe-americas text-warning"></i> Carte géographique - Répartition mondiale</li>
+                    <li class="list-group-item"><i class="fas fa-pie-chart text-secondary"></i> Distribution d'attaques - Types d'incidents</li>
+                </ul>
+            </div>
+            <div class="col-md-6">
+                <ul class="list-group">
+                    <li class="list-group-item"><i class="fas fa-project-diagram text-primary"></i> Graph réseau - Topologie des attaques</li>
+                    <li class="list-group-item"><i class="fas fa-timeline text-danger"></i> Timeline par hôte - Séquences d'événements</li>
+                    <li class="list-group-item"><i class="fas fa-scatter-plot text-success"></i> Corrélations - Relations entre variables</li>
+                    <li class="list-group-item"><i class="fas fa-box-plot text-info"></i> Boxplot - Détection d'anomalies</li>
+                    <li class="list-group-item"><i class="fas fa-layer-group text-warning"></i> Sunburst MITRE - Tactiques ATT&CK</li>
+                    <li class="list-group-item"><i class="fas fa-chart-area text-secondary"></i> Distribution cumulative - Analyses statistiques</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5 mb-5">
+    <div class="col-12">
+        <div class="alert alert-info">
+            <h4><i class="fas fa-info-circle"></i> Formats de logs supportés</h4>
+            <p class="mb-0">
+                <strong>Formats natifs :</strong> Suricata/Snort, Apache/Nginx, pfSense/OPNsense, Windows Security, Syslog<br>
+                <strong>Formats structurés :</strong> JSON, CSV<br>
+                <strong>Enrichissement :</strong> GeoIP2, réputation IP (AbuseIPDB, VirusTotal), mapping MITRE ATT&CK
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

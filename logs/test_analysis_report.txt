@@ -1,0 +1,32 @@
+RAPPORT D'ANALYSE DETAILLEE
+===========================
+
+Fichier: realistic_security_logs.log
+Analysé le: 30/11/2025 à 00:36:50
+Statut: error
+Événements parsés: 39/69
+
+RECOMMANDATIONS DE SECURITE
+===========================
+🔸 [critical] Surveillance renforcée des attaques critiques
+   Des tentatives d'attaques critiques ont été détectées
+   Action: Mettre en place une surveillance en temps réel pour ces signatures
+
+ANOMALIES DETECTEES
+==================
+Sources à volume élevé: 0
+Ports inhabituels: 10
+Activité hors heures: 15
+
+TOP SIGNATURES D'ATTAQUES
+=========================
+• GPL SCAN nmap TCP (4 événements)
+• ET SCAN Potential SSH Scan (2 événements)
+• ET TROJAN MySQL Brute Force Login Attempt (2 événements)
+• ET DNS Query for .tk domain (1 événements)
+• ET DNS Suspicious .bit domain query (1 événements)
+• ET EXPLOIT Adobe Flash Player Use After Free (1 événements)
+• ET EXPLOIT Apache Struts Remote Code Execution (1 événements)
+• ET EXPLOIT Microsoft Windows SMB Trans2 Exploit (1 événements)
+• ET MALWARE Data Exfiltration Over DNS (1 événements)
+• ET MALWARE Possible Botnet Command and Control Traffic (1 événements)

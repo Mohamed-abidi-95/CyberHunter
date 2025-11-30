@@ -1,0 +1,212 @@
+{% extends 'layout.twig' %}
+
+{% block content %}
+<div class="row mt-4">
+    <div class="col-12">
+        <h1><i class="fas fa-microscope"></i> {{ title }}</h1>
+        <p class="text-muted">Examinez en détail chaque événement de sécurité avec analyses contextuelles</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-list"></i> Fichiers disponibles pour analyse détaillée</h5>
+            </div>
+            <div class="card-body">
+                {% if files|length > 0 %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Fichier</th>
+                                    <th>Statut</th>
+                                    <th>Événements</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for file in files %}
+                                    <tr>
+                                        <td>
+                                            <i class="fas fa-file-alt"></i>
+                                            {{ file.original_name }}
+                                        </td>
+                                        <td>
+                                            {% if file.status == 'parsed' %}
+                                                <span class="badge bg-success">Parsé</span>
+                                            {% elseif file.status == 'enriched' %}
+                                                <span class="badge bg-primary">Enrichi</span>
+                                            {% elseif file.status == 'parsing' %}
+                                                <span class="badge bg-warning">En cours</span>
+                                            {% elseif file.status == 'error' %}
+                                                <span class="badge bg-danger">Erreur</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">{{ file.status|title }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <strong>{{ file.parsed_lines }}</strong> événements
+                                            {% if file.error_lines > 0 %}
+                                                <small class="text-danger">({{ file.error_lines }} erreurs)</small>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ file.created_at|date('d/m/Y H:i') }}</td>
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                {% if file.parsed_lines > 0 %}
+                                                    <a href="/analysis/detailed/{{ file.id }}" class="btn btn-sm btn-primary">
+                                                        <i class="fas fa-microscope"></i> Analyser
+                                                    </a>
+                                                    <div class="btn-group" role="group">
+                                                        <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                                                            <i class="fas fa-download"></i> Export
+                                                        </button>
+                                                        <ul class="dropdown-menu">
+                                                            <li><a class="dropdown-item" href="/analysis/detailed/{{ file.id }}/export/txt">
+                                                                <i class="fas fa-file-alt"></i> Rapport TXT
+                                                            </a></li>
+                                                            <li><a class="dropdown-item" href="/analysis/detailed/{{ file.id }}/export/csv">
+                                                                <i class="fas fa-table"></i> Export CSV
+                                                            </a></li>
+                                                            <li><a class="dropdown-item" href="/analysis/detailed/{{ file.id }}/export/json">
+                                                                <i class="fas fa-code"></i> Export JSON
+                                                            </a></li>
+                                                        </ul>
+                                                    </div>
+                                                {% else %}
+                                                    <span class="text-muted">Aucun événement</span>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-microscope fa-3x text-muted mb-3"></i>
+                        <h5>Aucun fichier disponible</h5>
+                        <p class="text-muted">Uploadez et parsez des fichiers pour accéder à l'analyse détaillée</p>
+                        <a href="/upload" class="btn btn-primary">
+                            <i class="fas fa-upload"></i> Uploader un fichier
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-chart-line"></i> Fonctionnalités d'analyse détaillée</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <div class="card bg-light h-100">
+                            <div class="card-body text-center">
+                                <i class="fas fa-filter fa-2x text-primary mb-3"></i>
+                                <h6>Filtrage avancé</h6>
+                                <p class="text-muted small">Filtrez par sévérité, source, signature, période temporelle</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="card bg-light h-100">
+                            <div class="card-body text-center">
+                                <i class="fas fa-search-plus fa-2x text-success mb-3"></i>
+                                <h6>Analyse contextuelle</h6>
+                                <p class="text-muted small">Timeline, événements liés, géolocalisation enrichie</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="card bg-light h-100">
+                            <div class="card-body text-center">
+                                <i class="fas fa-exclamation-triangle fa-2x text-warning mb-3"></i>
+                                <h6>Détection d'anomalies</h6>
+                                <p class="text-muted small">Volumes suspects, ports inhabituels, activité nocturne</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="card bg-light h-100">
+                            <div class="card-body text-center">
+                                <i class="fas fa-shield-alt fa-2x text-danger mb-3"></i>
+                                <h6>Recommandations</h6>
+                                <p class="text-muted small">Suggestions de sécurité automatisées basées sur l'analyse</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="card bg-light h-100">
+                            <div class="card-body text-center">
+                                <i class="fas fa-crosshairs fa-2x text-info mb-3"></i>
+                                <h6>MITRE ATT&CK</h6>
+                                <p class="text-muted small">Mapping des techniques et tactiques d'attaque</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="card bg-light h-100">
+                            <div class="card-body text-center">
+                                <i class="fas fa-file-export fa-2x text-secondary mb-3"></i>
+                                <h6>Export multi-format</h6>
+                                <p class="text-muted small">Rapports en TXT, CSV, JSON avec analyse complète</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-tasks"></i> Suivi des progrès d'analyse</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <p class="mb-0">Consultez le fichier de suivi des progrès pour voir les dernières analyses effectuées</p>
+                    <div class="btn-group">
+                        <a href="/api/v1/analysis/progress" class="btn btn-sm btn-outline-primary" target="_blank">
+                            <i class="fas fa-eye"></i> Voir le log
+                        </a>
+                        <button class="btn btn-sm btn-outline-danger" onclick="clearProgressLog()">
+                            <i class="fas fa-trash"></i> Effacer
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function clearProgressLog() {
+    if (confirm('Êtes-vous sûr de vouloir effacer le log de progression ?')) {
+        fetch('/api/v1/analysis/progress', {
+            method: 'DELETE'
+        }).then(response => {
+            if (response.ok) {
+                alert('Log de progression effacé');
+            } else {
+                alert('Erreur lors de l\'effacement');
+            }
+        });
+    }
+}
+</script>
+{% endblock %}
