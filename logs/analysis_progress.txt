@@ -1120,3 +1120,139 @@ Après: Parser optimisé → 100% de succès → Dashboards spectaculaires
     ]
 }
 
+[2025-11-30 05:28:02] Récupération des options de filtres
+   Données: {
+    "file_id": 1
+}
+
+[2025-11-30 05:28:02] Début de l'analyse détaillée
+   Données: {
+    "file_id": 1,
+    "filters": []
+}
+
+[2025-11-30 05:28:02] Analyse détaillée terminée
+   Données: {
+    "file_id": 1,
+    "analysis_sections": [
+        "temporal",
+        "sources",
+        "attacks",
+        "severity",
+        "communication",
+        "anomalies",
+        "recommendations",
+        "generated_at"
+    ]
+}
+
+[2025-11-30 07:59:17] Récupération des options de filtres
+   Données: {
+    "file_id": 1
+}
+
+[2025-11-30 07:59:17] Début de l'analyse détaillée
+   Données: {
+    "file_id": 1,
+    "filters": {
+        "page": "2"
+    }
+}
+
+[2025-11-30 07:59:17] Analyse détaillée terminée
+   Données: {
+    "file_id": 1,
+    "analysis_sections": [
+        "temporal",
+        "sources",
+        "attacks",
+        "severity",
+        "communication",
+        "anomalies",
+        "recommendations",
+        "generated_at"
+    ]
+}
+
+[2025-11-30 07:59:18] Récupération des options de filtres
+   Données: {
+    "file_id": 1
+}
+
+[2025-11-30 07:59:18] Début de l'analyse détaillée
+   Données: {
+    "file_id": 1,
+    "filters": {
+        "page": "2"
+    }
+}
+
+[2025-11-30 07:59:18] Analyse détaillée terminée
+   Données: {
+    "file_id": 1,
+    "analysis_sections": [
+        "temporal",
+        "sources",
+        "attacks",
+        "severity",
+        "communication",
+        "anomalies",
+        "recommendations",
+        "generated_at"
+    ]
+}
+
+[2025-11-30 07:59:22] Récupération des options de filtres
+   Données: {
+    "file_id": 1
+}
+
+[2025-11-30 07:59:22] Début de l'analyse détaillée
+   Données: {
+    "file_id": 1,
+    "filters": {
+        "page": "1"
+    }
+}
+
+[2025-11-30 07:59:22] Analyse détaillée terminée
+   Données: {
+    "file_id": 1,
+    "analysis_sections": [
+        "temporal",
+        "sources",
+        "attacks",
+        "severity",
+        "communication",
+        "anomalies",
+        "recommendations",
+        "generated_at"
+    ]
+}
+
+[2025-11-30 08:01:42] Récupération des options de filtres
+   Données: {
+    "file_id": 1
+}
+
+[2025-11-30 08:01:42] Début de l'analyse détaillée
+   Données: {
+    "file_id": 1,
+    "filters": []
+}
+
+[2025-11-30 08:01:42] Analyse détaillée terminée
+   Données: {
+    "file_id": 1,
+    "analysis_sections": [
+        "temporal",
+        "sources",
+        "attacks",
+        "severity",
+        "communication",
+        "anomalies",
+        "recommendations",
+        "generated_at"
+    ]
+}
+
